@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-gongwen-word-check-hero-en-dark.webp">
-  <img src="docs/assets/dsh-gongwen-word-check-hero-en-light.webp" width="100%" alt="dsh-gongwen-word-check banner: left, the plugin name and its value; right, the document number split into issuer code / year in hexagonal brackets / serial, the two forms the rules report, one sample run with 0 error / 1 warn / 0 info and one skipped rule, and the evidence-kind severity caps">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-hero-en-light.webp" width="100%" alt="dsh-gongwen-word-check banner: left, the plugin name and its value; right, the document number split into issuer code / year in hexagonal brackets / serial, the two forms the rules report, one sample run with 0 error / 1 warn / 0 info and one skipped rule, and the evidence-kind severity caps">
 </picture>
 
 # dsh-gongwen-word-check
@@ -60,8 +60,8 @@ register column   field key   what the check asks
 - **What you get back**: a list of "which row, which column, what is missing, how to fix it"; every check that could not run is listed in `skipped` with its reason.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-gongwen-word-check-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-gongwen-word-check-flow-v5-light.svg" width="100%" alt="dsh-gongwen-word-check structure: a vertical scope boundary. On the left, the five fields a register exposes (docNo, signedAt, docKind, recipient, title) and the seven rules mounted on them; docKind's value list is empty at the factory, so GW-003 reports itself in skipped. On the right, typeface, type size, margins and seal — visible only on the document itself, so outside the check. Below, the report: one warn at row 1 / column docNo and one skipped rule; an empty issue list is not all clear">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-flow-v5-light.svg" width="100%" alt="dsh-gongwen-word-check structure: a vertical scope boundary. On the left, the five fields a register exposes (docNo, signedAt, docKind, recipient, title) and the seven rules mounted on them; docKind's value list is empty at the factory, so GW-003 reports itself in skipped. On the right, typeface, type size, margins and seal — visible only on the document itself, so outside the check. Below, the report: one warn at row 1 / column docNo and one skipped rule; an empty issue list is not all clear">
 </picture>
 
 ## Three-step setup
@@ -145,7 +145,7 @@ Every PerryLink plugin is listed in the built-in DSH Desktop market: **Market �
 
 ### Examples
 
-![dsh-gongwen-word-check: real terminal run](docs/assets/dsh-gongwen-word-check-demo.gif)
+![dsh-gongwen-word-check: real terminal run](https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-demo.gif)
 
 *Animated replay of a real run recorded in this repository.*
 

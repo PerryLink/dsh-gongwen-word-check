@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-gongwen-word-check-hero-en-dark.webp">
-  <img src="docs/assets/dsh-gongwen-word-check-hero-en-light.webp" width="100%" alt="dsh-gongwen-word-check बैनर: बाएँ ओर प्लगइन का नाम और उसका मूल्य; दाएँ ओर दस्तावेज़ संख्या का विभाजन — प्राधिकरण कोड / षट्कोणीय कोष्ठक में वर्ष / क्रम संख्या, नियमों द्वारा सूचित दो रूप, 0 error / 1 warn / 0 info वाला एक नमूना रन और एक skipped नियम, तथा साक्ष्य-प्रकार के अनुसार गंभीरता की सीमाएँ">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-hero-en-light.webp" width="100%" alt="dsh-gongwen-word-check बैनर: बाएँ ओर प्लगइन का नाम और उसका मूल्य; दाएँ ओर दस्तावेज़ संख्या का विभाजन — प्राधिकरण कोड / षट्कोणीय कोष्ठक में वर्ष / क्रम संख्या, नियमों द्वारा सूचित दो रूप, 0 error / 1 warn / 0 info वाला एक नमूना रन और एक skipped नियम, तथा साक्ष्य-प्रकार के अनुसार गंभीरता की सीमाएँ">
 </picture>
 
 # dsh-gongwen-word-check
@@ -58,11 +58,11 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 - **आपको क्या मिलता है**: «कौन-सी पंक्ति, कौन-सा स्तंभ, क्या कम है, कैसे सुधारें» की सूची; जो जाँच नहीं चल सकी वह `skipped` में कारण के साथ दर्ज होती है।
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-gongwen-word-check-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-gongwen-word-check-flow-v5-light.svg" width="100%" alt="dsh-gongwen-word-check संरचना: एक ऊर्ध्वाधर दायरा-सीमा। बाईं ओर रजिस्टर के पाँच फ़ील्ड (docNo, signedAt, docKind, recipient, title) और उन पर लगे सात नियम; docKind की मान-सूची फ़ैक्टरी में खाली है, इसलिए GW-003 skipped में स्वयं को दर्ज करता है। दाईं ओर टाइपफ़ेस, आकार, हाशिये और मुहर — जो केवल मूल दस्तावेज़ पर दिखते हैं, अतः जाँच से बाहर। नीचे रिपोर्ट: पंक्ति 1 / कॉलम docNo पर एक warn और एक skipped नियम; खाली issues का अर्थ 'सब ठीक' नहीं है">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-flow-v5-light.svg" width="100%" alt="dsh-gongwen-word-check संरचना: एक ऊर्ध्वाधर दायरा-सीमा। बाईं ओर रजिस्टर के पाँच फ़ील्ड (docNo, signedAt, docKind, recipient, title) और उन पर लगे सात नियम; docKind की मान-सूची फ़ैक्टरी में खाली है, इसलिए GW-003 skipped में स्वयं को दर्ज करता है। दाईं ओर टाइपफ़ेस, आकार, हाशिये और मुहर — जो केवल मूल दस्तावेज़ पर दिखते हैं, अतः जाँच से बाहर। नीचे रिपोर्ट: पंक्ति 1 / कॉलम docNo पर एक warn और एक skipped नियम; खाली issues का अर्थ 'सब ठीक' नहीं है">
 </picture>
 
-![dsh-gongwen-word-check का असली टर्मिनल रन](docs/assets/dsh-gongwen-word-check-demo.gif)
+![dsh-gongwen-word-check का असली टर्मिनल रन](https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-demo.gif)
 
 *इस रिपॉज़िटरी में दर्ज असली रन का एनिमेटेड रीप्ले।*
 

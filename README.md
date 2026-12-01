@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-gongwen-word-check-hero-zh-dark.webp">
-  <img src="docs/assets/dsh-gongwen-word-check-hero-zh-light.webp" width="100%" alt="dsh-gongwen-word-check 横幅：左侧是插件名与价值说明；右侧是发文字号的机关代字、〔年份〕、序号三段拆解，方括号与汉字日期两处会被报出的写法，一次样例运行的 0 error / 1 warn / 0 info 与 1 条 skipped，以及依据类别对严重级的封顶">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-hero-zh-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-hero-zh-light.webp" width="100%" alt="dsh-gongwen-word-check 横幅：左侧是插件名与价值说明；右侧是发文字号的机关代字、〔年份〕、序号三段拆解，方括号与汉字日期两处会被报出的写法，一次样例运行的 0 error / 1 warn / 0 info 与 1 条 skipped，以及依据类别对严重级的封顶">
 </picture>
 
 # dsh-gongwen-word-check
@@ -40,7 +40,7 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 
 ## 它是什么
 
-![dsh-gongwen-word-check 真实终端运行](docs/assets/dsh-gongwen-word-check-demo.gif)
+![dsh-gongwen-word-check 真实终端运行](https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-demo.gif)
 
 *本仓库一次真实运行的动图回放。*
 
@@ -53,8 +53,8 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 - **它交什么**：一份「哪一行、哪一栏、差什么、怎么补」的清单；没能执行的检查逐条列入 `skipped` 并写明原因。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-gongwen-word-check-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-gongwen-word-check-flow-v5-light.svg" width="100%" alt="dsh-gongwen-word-check 结构图：一条竖向核对边界。左侧为台账可判的五栏（docNo 发文字号、signedAt 成文日期、docKind 文种、recipient 主送机关、title 标题）与挂在栏上的七条规则，docKind 的取值清单出厂为空，故 GW-003 进 skipped；右侧为只能就公文正本判断的字体、字号、页边距、印章，均不在核对范围；底部为报告：第 1 行 docNo 的一条 warn 与一条 skipped，空 issues 不等于通过">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-flow-v5-light.svg" width="100%" alt="dsh-gongwen-word-check 结构图：一条竖向核对边界。左侧为台账可判的五栏（docNo 发文字号、signedAt 成文日期、docKind 文种、recipient 主送机关、title 标题）与挂在栏上的七条规则，docKind 的取值清单出厂为空，故 GW-003 进 skipped；右侧为只能就公文正本判断的字体、字号、页边距、印章，均不在核对范围；底部为报告：第 1 行 docNo 的一条 warn 与一条 skipped，空 issues 不等于通过">
 </picture>
 
 ## 三步上手

@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-gongwen-word-check-hero-en-dark.webp">
-  <img src="docs/assets/dsh-gongwen-word-check-hero-en-light.webp" width="100%" alt="Banner de dsh-gongwen-word-check: a la izquierda, el nombre del complemento y su valor; a la derecha, el número de documento dividido en sigla del organismo / año entre corchetes hexagonales / número de orden, las dos formas que las reglas notifican, una ejecución de muestra con 0 error / 1 warn / 0 info y una regla omitida, y los topes de gravedad según el tipo de evidencia">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-hero-en-light.webp" width="100%" alt="Banner de dsh-gongwen-word-check: a la izquierda, el nombre del complemento y su valor; a la derecha, el número de documento dividido en sigla del organismo / año entre corchetes hexagonales / número de orden, las dos formas que las reglas notifican, una ejecución de muestra con 0 error / 1 warn / 0 info y una regla omitida, y los topes de gravedad según el tipo de evidencia">
 </picture>
 
 # dsh-gongwen-word-check
@@ -58,11 +58,11 @@ columna del registro   clave     qué pregunta la comprobación
 - **Qué recibe de vuelta**: una lista de «qué fila, qué columna, qué falta, cómo subsanarlo»; cada comprobación que no pudo ejecutarse aparece en `skipped` con su motivo.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-gongwen-word-check-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-gongwen-word-check-flow-v5-light.svg" width="100%" alt="Estructura de dsh-gongwen-word-check: una frontera vertical de alcance. A la izquierda, los cinco campos que expone el registro (docNo, signedAt, docKind, recipient, title) y las siete reglas montadas sobre ellos; la lista de valores de docKind viene vacía de fábrica, por lo que GW-003 se declara en skipped. A la derecha, tipografía, cuerpo, márgenes y sello: solo visibles en el documento, quedan fuera de la comprobación. Abajo, el informe: un warn en la fila 1 / columna docNo y una regla omitida; una lista de incidencias vacía no significa que todo esté correcto">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-flow-v5-light.svg" width="100%" alt="Estructura de dsh-gongwen-word-check: una frontera vertical de alcance. A la izquierda, los cinco campos que expone el registro (docNo, signedAt, docKind, recipient, title) y las siete reglas montadas sobre ellos; la lista de valores de docKind viene vacía de fábrica, por lo que GW-003 se declara en skipped. A la derecha, tipografía, cuerpo, márgenes y sello: solo visibles en el documento, quedan fuera de la comprobación. Abajo, el informe: un warn en la fila 1 / columna docNo y una regla omitida; una lista de incidencias vacía no significa que todo esté correcto">
 </picture>
 
-![dsh-gongwen-word-check: ejecución real de terminal](docs/assets/dsh-gongwen-word-check-demo.gif)
+![dsh-gongwen-word-check: ejecución real de terminal](https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-demo.gif)
 
 *Repetición animada de una ejecución real registrada en este repositorio.*
 
