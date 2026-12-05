@@ -11,8 +11,6 @@
 
 Complemento de verificación de datos para DeepSeek Harness: lee un registro de documentos oficiales (una fila por documento emitido), aplica el paquete de reglas versionado que trae (GW-001..GW-007) al texto que el registro anota y solo enumera las divergencias que puede señalar dentro del material — nunca un dictamen de cumplimiento, nunca una atribución de responsabilidad.
 
-Última verificación: DeepSeek Harness.
-
 Última verificación: DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
 
 [Instalar](#instalación-en-tres-pasos) · [Configuración](#configuración) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
