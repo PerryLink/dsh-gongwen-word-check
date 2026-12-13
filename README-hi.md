@@ -1,13 +1,12 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-hero-en-dark.webp">
-  <img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-hero-en-light.webp" width="100%" alt="dsh-gongwen-word-check बैनर: बाएँ ओर प्लगइन का नाम और उसका मूल्य; दाएँ ओर दस्तावेज़ संख्या का विभाजन — प्राधिकरण कोड / षट्कोणीय कोष्ठक में वर्ष / क्रम संख्या, नियमों द्वारा सूचित दो रूप, 0 error / 1 warn / 0 info वाला एक नमूना रन और एक skipped नियम, तथा साक्ष्य-प्रकार के अनुसार गंभीरता की सीमाएँ">
-</picture>
+<img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-tool-card-2026-12-13.png" width="100%" alt="dsh-gongwen-word-check का वास्तविक टूल-परिणाम कार्ड: DeepSeek Harness Web UI में gongwen_word_check कॉल खुला हुआ, उसके इनपुट आर्ग्युमेंट और आउटपुट जाँच रिपोर्ट के साथ">
+
+<sub>वास्तविक स्क्रीनशॉट (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): <code>gongwen_word_check</code> टूल-परिणाम का Web UI रेंडर — इनपुट में दस्तावेज़ रजिस्टर का फ़ाइल पाथ और आउटपुट में टूल की वास्तविक Markdown जाँच रिपोर्ट। सत्र वास्तविक टूल-आउटपुट से बनाए fixture से लोड हुआ, कोई mockup नहीं।</sub>
 
 # dsh-gongwen-word-check
 
-वर्तमान संस्करण `0.2.21`।
+वर्तमान संस्करण `0.2.22`।
 
 **दस्तावेज़ रजिस्टर की एक-एक प्रविष्टि जाँचिए — आपको मिलती है वह सूची जो कहती है कौन-सी पंक्ति, कौन-सा स्तंभ और क्या सुधारना है; अंतिम निर्णय समीक्षक का रहता है।**
 
@@ -403,7 +402,7 @@ node samples/quickstart/run.mjs --json
 # => {"tool":"gongwen_word_check","issueCount":1,"summary":{"error":0,"warn":1,"info":0},"skippedCount":1}
 ```
 
-नमूना इनपुट `samples/quickstart/input/` में, अपेक्षित आउटपुट `samples/quickstart/expected/result.json` में और स्क्रीनशॉट `docs/assets/quickstart.png` में है। README की छवियाँ [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) कार्यक्रम-रूप से बनाता है (बैनर Python + Pillow से और संरचना चित्र हस्तलिखित SVG के रूप में) और उसे दोबारा चलाया जा सकता है: `python scripts/gen-readme-assets.py`; पुराना एकल-रूप प्रवाह चित्र और डेमो छवियाँ बाहरी लिंक के लिए `docs/assets/` में बनी रहती हैं, जबकि README नए बैनर और संरचना के हल्के/गहरे युग्म का संदर्भ देते हैं।
+नमूना इनपुट `samples/quickstart/input/` में, अपेक्षित आउटपुट `samples/quickstart/expected/result.json` में और स्क्रीनशॉट `docs/assets/quickstart.png` में है। संरचना-आरेख और प्रोग्रामेटिक hero बैनर अब भी [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) से बनते हैं (Pillow स्थानीयकृत hero बनाता है, हाथ से लिखा SVG संरचना-आरेख बनाता है; सुरक्षित रूप से दोबारा चलाई जा सकती हैं: `python scripts/gen-readme-assets.py`); **README का hero अब वास्तविक स्क्रीनशॉट है** — `docs/assets/dsh-gongwen-word-check-tool-card-2026-12-13.png`, जिसे DSH dsh-v0.3.0-rc.1 Web UI द्वारा वास्तविक टूल-आउटपुट वाले सत्र को रेंडर करने के बाद Playwright से लिया गया; सत्र `00-live/fleet-2026-12-13/assets/toolview-capture/` की पाइपलाइन ने अलग `DSH_HOME` में बनाया (2026-12-13)। पुराने प्रोग्रामेटिक hero बैनर, पुराना फ़्लो डायग्राम और डेमो चित्र बाहरी लिंक के लिए `docs/assets/` में बने रहते हैं।
 
 विषय: `deepseek-harness`, `dsh`, `dsh-plugin`, `cordis`, `gongwen`, `word`
 

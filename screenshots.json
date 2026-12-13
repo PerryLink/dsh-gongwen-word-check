@@ -12,5 +12,40 @@
     "alt": "Animated dsh-gongwen-word-check terminal session",
     "caption": "Illustrative mockup: The same run, assembled line by line.",
     "illustrative": true
+  },
+  {
+    "path": "docs/assets/dsh-gongwen-word-check-tool-card-2026-12-13.png",
+    "kind": "tool-result-card",
+    "alt": "dsh-gongwen-word-check real tool-result card: the gongwen_word_check call expanded in the DeepSeek Harness Web UI, showing its input arguments and output report",
+    "caption": "Real screenshot: the DSH dsh-v0.3.0-rc.1 Web UI rendering the gongwen_word_check tool result from a fixture session built with the tool's real output (1 warn, 1 check skipped). Not a mockup.",
+    "real": true,
+    "dsh_version": "dsh-v0.3.0-rc.1",
+    "captured_at": "2026-12-13T12:24:50.525Z",
+    "viewport": "1440x900",
+    "session_fixture": "00-live/fleet-2026-12-13/assets/toolview-capture/fixtures-h/toolview-gongwen-word-20261213/session.v4.jsonl",
+    "session_id": "toolview-gongwen-word-20261213",
+    "generation_command": "DSH_HOME=<isolated> dsh web --no-open --port <p>  # then node fixtures-h/scripts/capture-real-h.mjs <token-url-file> fixtures-h/plan-dsh-gongwen-word-check.json",
+    "selectors": {
+      "tool_card": "[data-tool=\"gongwen_word_check\"]",
+      "card_state_ok": "[data-tool=\"gongwen_word_check\"][data-state=\"ok\"]",
+      "expand_turn_process": "button[data-turn-process]",
+      "expand_tool_group": "button[data-process-activity=\"tools\"]",
+      "expand_card": "[data-tool=\"gongwen_word_check\"] [data-disclosure-row]"
+    },
+    "assertions": [
+      "the fixture session declares exactly 1 real tool call; the capture targets its single [data-tool=\"gongwen_word_check\"] card",
+      "card data-state == \"ok\" (data-variant \"others\")",
+      "card innerText contains \"gongwen_word_check\" and the absolute sample path",
+      "output section is the tool's real render() text, starting with \"# dsh-gongwen-word-check 检查结果\"",
+      "card innerText contains \"- 检查对象：/mnt/d/Projects/dsh/plugins/dsh-gongwen-word-check/samples/quickstart/input/GW-001-unsafe.json\"",
+      "card innerText contains \"# dsh-gongwen-word-check 检查结果\"",
+      "card innerText contains \"统计：错误 0 · 提示 1 · 参考 0\"",
+      "card innerText contains \"`GW-001` [第1行 · 字段 docNo] 第 1 行「docNo」的值「某政发[2026]15号」不符合配置的形式\"",
+      "card innerText contains \"建议核对：发文字号应按「机关代字〔年份〕序号」填写，年份用六角括号\"",
+      "card innerText contains \"`GW-003`：规则库未配置 values\"",
+      "zero page errors; viewport 1440x900; PNG 101,581 B <= 400 KB"
+    ],
+    "image_sha256": "8c7dafc3533726fdd5894db5900861bb227abd167db3fbbaeb8740b9d3ccbd91",
+    "image_bytes": 101581
   }
 ]
