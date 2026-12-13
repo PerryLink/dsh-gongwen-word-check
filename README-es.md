@@ -7,6 +7,8 @@
 
 # dsh-gongwen-word-check
 
+Versión actual `0.2.21`.
+
 **Compruebe un registro de documentos oficiales punto por punto: obtiene la lista de qué fila, qué columna y qué corregir; el veredicto queda en manos del revisor.**
 
 Complemento de verificación de datos para DeepSeek Harness: lee un registro de documentos oficiales (una fila por documento emitido), aplica el paquete de reglas versionado que trae (GW-001..GW-007) al texto que el registro anota y solo enumera las divergencias que puede señalar dentro del material — nunca un dictamen de cumplimiento, nunca una atribución de responsabilidad.
@@ -353,6 +355,15 @@ La herramienta funciona en los modos `native` y `ptc`; para trabajo por lotes (u
 - **`dsh plugin add` rechaza el paquete como incompatible.** El rango de peers cubre `0.1.x` y `0.2.x`; si su runtime queda fuera, conceda una exención explícita: `dsh plugin --profile <name> allow-version dsh-gongwen-word-check@0.1.0 --dsh-version <runtime> --accept-risk`
 - **`check` informa `manifest-peers` como fallo.** El comprobador estático compara con un rango de peers fijado en el código que es anterior a la generación 0.2. El runtime aplica la compatibilidad de peers al instalar, así que el rango declarado es el correcto; es un problema conocido de `dsh-plugin-dev`.
 - **Las horas parecen desplazadas.** Toda la aritmética es de hora local sobre las cadenas de entrada, sin conversión de zona horaria.
+
+## Lo que no hace
+
+- **No emite juicios de hecho.** Solo enumera las divergencias que puede señalar dentro del material y la base que cita; no dicta cumplimiento, no atribuye responsabilidad ni sustituye al revisor. No decide si un documento cumple la normativa o si su formato es correcto, ni si su tipo, destinatarios o título son adecuados. La conclusión queda en manos de revisores de documentos oficiales.
+- **No se conecta a la red, no llama a ningún modelo ni sube el material.** Toda la comprobación ocurre en local (ESM puro, sin peticiones de red ni telemetría); el material no sale de su máquina.
+- **No modifica el material original.** La herramienta solo lee el texto que usted entrega; el original nunca se escribe, se mueve ni se sobrescribe.
+- **Sus reglas solo cubren las cláusulas declaradas en el paquete de reglas.** Este paquete implementa 7 reglas, GW-001–GW-007; lo que las reglas no cubren no se juzga, un resultado limpio no demuestra ausencia y cada comprobación que no pudo ejecutarse se lista en `skipped` con su motivo. Solo comprueba el texto anotado en el registro; el formato (tipografía, tamaño, márgenes, posición del sello) queda fuera de alcance y las fechas escritas en caracteres chinos se informan como no analizables.
+- **Solo acepta entradas JSON/YAML.** No analiza Excel, Word, PDF ni páginas escaneadas, y no hace OCR; convierta antes el Excel a JSON/YAML. Lo que no puede analizar lo informa como tal, nunca lo adivina.
+- **No promete sustituir el juicio profesional.** Una lista `issues` vacía no equivale a aprobado; lea `issues` junto con `skipped` y aplique el juicio de revisores de documentos oficiales.
 
 ## Compatibilidad
 

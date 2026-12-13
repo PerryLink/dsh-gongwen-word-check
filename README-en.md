@@ -7,7 +7,7 @@
 
 # dsh-gongwen-word-check
 
-Current version `0.2.20`.
+Current version `0.2.21`.
 
 **Check a document register item by item — you get a list of which row, which column, and what to fix; the verdict stays with the reviewer.**
 
@@ -354,6 +354,15 @@ The tool works in both `native` and `ptc` modes; for batch work (a year of regis
 - **`dsh plugin add` refuses the package as incompatible.** The peer range covers `0.1.x` and `0.2.x`; if your runtime sits outside it, grant an explicit exemption: `dsh plugin --profile <name> allow-version dsh-gongwen-word-check@0.1.0 --dsh-version <runtime> --accept-risk`
 - **`check` reports `manifest-peers` as failed.** The static checker compares against a hard-coded peer range that predates the 0.2 line. The runtime enforces peer compatibility at install time, so the declared range is the correct one; this is a known upstream issue in `dsh-plugin-dev`.
 - **Times look shifted.** All arithmetic is wall-clock on the input strings, with no timezone conversion.
+
+## What it does not do
+
+- **It does not issue findings of fact.** It lists only the differences it can point to inside the material, together with the basis it cites; it does not decide compliance, assign liability, or replace the reviewer. It does not decide whether a document is compliant or correctly formatted, nor whether its kind, recipients, or title are appropriate. The conclusion stays with document review staff.
+- **It does not go online, call a model, or upload the material.** All checking happens locally (pure ESM, no network requests, no telemetry); the material never leaves your machine.
+- **It does not modify the source material.** The tool only reads the text you hand it; the original is never written, moved, or overwritten.
+- **Its rules cover only the clauses declared in the rule pack.** This pack implements 7 rules, GW-001–GW-007; anything the rules do not cover is not judged, a clean result is not proof of absence, and every check that could not run is listed in `skipped` with its reason. It checks only the text the register records; layout (typeface, size, margins, seal placement) is out of scope, and dates written in Chinese characters are reported as unparseable.
+- **It accepts JSON/YAML input only.** It does not parse Excel, Word, PDF, or scanned pages, and does no OCR; convert Excel to JSON/YAML first. Input it cannot parse is reported as such, never guessed at.
+- **It does not promise to replace professional judgement.** An empty `issues` list is not a pass; read `issues` together with `skipped`, then apply the judgement of document review staff.
 
 ## Compatibility
 
