@@ -7,7 +7,7 @@
 
 # dsh-gongwen-word-check
 
-Current version `0.2.19`.
+Current version `0.2.20`.
 
 **Check a document register item by item â€” you get a list of which row, which column, and what to fix; the verdict stays with the reviewer.**
 
@@ -145,9 +145,9 @@ Every PerryLink plugin is listed in the built-in DSH Desktop market: **Market â†
 
 ### Examples
 
-![dsh-gongwen-word-check: real terminal run](https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-demo.gif)
+![dsh-gongwen-word-check: illustrative terminal-output render](https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-demo.gif)
 
-*Animated replay of a real run recorded in this repository.*
+*Illustrative mockup: animated frames rendered from the real command output in this repository (not a screenshot).*
 
 These are the plugin's real entry points; install once, then call one. The first case is the detailed walkthrough, the rest are short cases.
 

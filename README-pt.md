@@ -62,9 +62,9 @@ coluna do registro   chave      o que a verificação pergunta
   <img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-flow-v5-light.svg" width="100%" alt="Estrutura do dsh-gongwen-word-check: uma fronteira vertical de escopo. À esquerda, os cinco campos que o registro expõe (docNo, signedAt, docKind, recipient, title) e as sete regras montadas neles; a lista de valores de docKind vem vazia de fábrica, então GW-003 se declara em skipped. À direita, tipografia, corpo, margens e selo: visíveis apenas no documento, ficam fora da verificação. Abaixo, o relatório: um warn na linha 1 / coluna docNo e uma regra ignorada; uma lista de issues vazia não significa tudo certo">
 </picture>
 
-![dsh-gongwen-word-check: execução real de terminal](https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-demo.gif)
+![dsh-gongwen-word-check: mockup ilustrativo (saída real renderizada) de terminal](https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-demo.gif)
 
-*Repetição animada de uma execução real registrada neste repositório.*
+*Mockup ilustrativo: quadros animados renderizados a partir da saída real do comando neste repositório (não é uma captura de tela).*
 
 ## Instalação em três passos
 

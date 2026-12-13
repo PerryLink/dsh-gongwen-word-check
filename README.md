@@ -7,7 +7,7 @@
 
 # dsh-gongwen-word-check
 
-当前版本 `0.2.19`。
+当前版本 `0.2.20`。
 
 **把公文台账逐项核一遍——输出「哪一行、哪一栏、差什么、怎么补」的清单，定性结论留给审核人。**
 
@@ -40,9 +40,9 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 
 ## 它是什么
 
-![dsh-gongwen-word-check 真实终端运行](https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-demo.gif)
+![dsh-gongwen-word-check 终端输出示意渲染](https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-demo.gif)
 
-*本仓库一次真实运行的动图回放。*
+*示意动图（Illustrative mockup）：由本仓库真实命令输出渲染的示意帧，不是真实截图。*
 
 `dsh-gongwen-word-check` 读取一份公文台账——每份已发出的公文占一行——核对台账登记的**版头与主体要素**：`发文字号` 是否符合「机关代字〔年份〕序号」的形式、年份是否用六角括号〔〕括入；`成文日期` 是否可解析、是否不晚于核对日；`文种` 是否落在本机关自己配置的取值清单内；`主送机关` 是否填写；`标题` 是否在配置的长度上限内；`发文字号` 是否在台账内重复；`标题` 里是否残留未替换的模板占位符。
 
