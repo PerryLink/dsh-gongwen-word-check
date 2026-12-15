@@ -6,7 +6,7 @@
 
 # dsh-gongwen-word-check
 
-Current version `0.2.22`.
+Current version `0.2.23`.
 
 **Check a document register item by item — you get a list of which row, which column, and what to fix; the verdict stays with the reviewer.**
 

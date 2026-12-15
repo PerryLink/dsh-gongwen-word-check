@@ -6,7 +6,7 @@
 
 # dsh-gongwen-word-check
 
-Versão atual `0.2.22`.
+Versão atual `0.2.23`.
 
 **Confira um registro de documentos oficiais item por item — você recebe a lista de qual linha, qual coluna e o que corrigir; o veredito fica com o revisor.**
 

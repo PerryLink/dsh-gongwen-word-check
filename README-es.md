@@ -6,7 +6,7 @@
 
 # dsh-gongwen-word-check
 
-Versión actual `0.2.22`.
+Versión actual `0.2.23`.
 
 **Compruebe un registro de documentos oficiales punto por punto: obtiene la lista de qué fila, qué columna y qué corregir; el veredicto queda en manos del revisor.**
 
