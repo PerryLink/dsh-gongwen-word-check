@@ -186,6 +186,8 @@ Saída:
 | Nosso título é longo. De onde vem o limite de comprimento? | `GW-005` aponta um título acima do limite configurado de 60 caracteres. Esse número é o padrão deste pacote de regras, não uma cifra da norma: a norma de formato fixa um corpo 2-hao para o título e não dá limite de caracteres, então, se a sua unidade escreve títulos mais longos, aumente `maxLength` ou desative a regra. A regra só conta caracteres — não julga a redação do título. |
 | Duas linhas trazem o mesmo número de documento. | `GW-006` aponta o número repetido; ele compara os valores ignorando espaços, e um acerto costuma significar número reutilizado ou copiado errado, que uma pessoa precisa confirmar. Ele não decide qual dos dois documentos deveria usar aquele número. |
 
+- **Os relatórios trazem avisos de leitura** — a saída da ferramenta inclui também um campo `warnings` (na vista e em `reportJson`) com avisos não fatais ao ler o material (colunas desconhecidas, datas/horas ilegíveis, campos em falta, etc.); é um vetor vazio quando não há avisos.
+
 ## Normas que segue
 
 | Documento | Número | Regras que o citam |
@@ -368,7 +370,7 @@ A ferramenta funciona nos modos `native` e `ptc`; para trabalho em lote (um ano 
 
 | Superfície | Estado |
 |---|---|
-| Harness | Faixa de peers `>=0.1.2-rc.1 <0.2.0 \|\| >=0.2.0-0 <0.3.0` — verificado para aceitar tanto `0.2.0-rc.2` como `0.2.1-rc.2`. `engines.dsh` é declarado como `>=0.2.1-0 <0.3.0` e o host o aplica desde 0.2.1 |
+| Harness | Faixa de peers `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` — verificado para aceitar tanto `0.2.0-rc.2` como `0.2.1-rc.2`. `engines.dsh` é declarado como `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` e o host o aplica desde 0.2.1 |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Plataformas | Todas (ESM puro; sem código nativo, sem rede, sem chamada ao modelo) |
 | Modo de ferramenta | Funciona em `native` e `ptc`; para o registro de um ano inteiro use `ptc` |
