@@ -147,19 +147,20 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 {"rows":[{"发文字号":"某政发〔2026〕15号","成文日期":"二〇二六年三月十日"}]}
 ```
 
-输出：
+输出（`issues` 中的一条）：
 
 ```json
 {
-  "id": "dsh-gongwen-word-check.GW-002.de09b5a6",
+  "id": "dsh-gongwen-word-check.GW-002.71b7a263",
   "ruleId": "GW-002",
   "severity": "warn",
   "locator": {
-    "field": "signedAt",
-    "row": 1
+    "row": 1,
+    "column": "signedAt"
   },
   "found": "第 1 行「signedAt」的值「二〇二六年三月十日」无法解析为日期",
-  "expected": "「signedAt」应为 2026-03-15 或 2026-03-15 09:30 这样的可解析日期",
+  "expected": "「signedAt」应为 2026-03-15、2026-03-15 09:30 或 2026年3月15日这样的可解析日期",
+  "basis": "《党政机关公文格式》（GB/T 9704-2012） 7.3.5.4 成文日期中的数字：「用阿拉伯数字将年、月、日标全，年份应标全称，月、日不编虚位（即 1 不编为 01）。」［原则性条款推论，非针对本项的明文要求］",
   "fix": "核对日期写法；本条不会因为无法解析而跳过该行"
 }
 ```
@@ -177,7 +178,7 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 | 我们的标题比较长，这个长度上限是从哪儿来的？ | `GW-005` 在 `标题` 超过配置的 60 字时报出。**这个数字是本规则库的出厂配置，不是标准数值**：GB/T 9704-2012 对标题的量化要求只有「2 号小标宋体字」，未规定字数上限。本机关若习惯更长的标题，请在 Config `maxTitleLength` 调大上限（或改规则包 `maxLength`），或停用本条。本条只做字数核对，**不判断标题的文字表述是否规范**。 |
 | 两行填了同一个发文字号。 | `GW-006` 会报出重复的文号；比较时忽略空白字符，命中通常意味着重号或抄错，需人工确认。传入 `files` 时同一文号跨文件出现也会被报出；它**不判断哪一份才应当使用该文号**。 |
 
-- **报告附带解析提示** —— 工具输出还包含 `warnings` 字段（ReportView 与 `reportJson` 均带），汇集材料读取阶段的非致命提示（未知列名、无法解析的时间戳、缺字段等）；没有提示时是空数组。
+- **报告附带解析提示** —— 工具的结构化输出包含 `warnings` 字段，汇集材料读取阶段的非致命提示（未知列名、无法解析的时间戳、缺字段等）；没有提示时是空数组。Markdown 报告由 `output.render` 生成。
 
 ## 依据的标准
 
@@ -396,7 +397,7 @@ node samples/quickstart/run.mjs --json
 # => {"tool":"gongwen_word_check","issueCount":1,"summary":{"error":0,"warn":1,"info":0},"skippedCount":1}
 ```
 
-样例输入在 `samples/quickstart/input/`，期望输出在 `samples/quickstart/expected/result.json`，截图见 `docs/assets/quickstart.png`。结构图与程序化 hero 横幅仍由 [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) 生成（可重复执行：`python scripts/gen-readme-assets.py`）；**README 的 hero 已换成真实截图** `docs/assets/dsh-gongwen-word-check-tool-card-2026-12-13.png`——由 `00-live/fleet-2026-12-13/assets/toolview-capture/` 的管线在隔离 `DSH_HOME` 中构造真实工具输出会话，再由 DSH dsh-v0.3.0-rc.1 Web UI 渲染并 Playwright 截图（2026-12-13）。程序生成的旧 hero 横幅、旧流程图与演示图保留在 `docs/assets/` 供外链使用。
+样例输入在 `samples/quickstart/input/`，期望输出在 `samples/quickstart/expected/result.json`，截图见 `docs/assets/quickstart.png`。结构图与程序化 hero 横幅仍由 [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) 生成（可重复执行：`python scripts/gen-readme-assets.py`）；**README 的 hero 已换成真实截图** `docs/assets/dsh-gongwen-word-check-tool-card-2026-12-13.png`——由 `00-live/fleet-2026-12-13/assets/toolview-capture/` 的管线在隔离 `DSH_HOME` 中构造真实工具输出会话，再由 DSH dsh-v0.3.0-rc.1 Web UI 渲染并 Playwright 截图（2026-12-13）。结构图已按当前规则包与输入格式重新生成；程序生成的旧 hero 横幅与演示图保留在 `docs/assets/` 供外链使用。
 
 Topics：`deepseek-harness`, `dsh`, `dsh-plugin`, `cordis`, `gongwen`, `word`
 

@@ -158,19 +158,20 @@ Estos son los puntos de entrada reales del complemento; instale una vez y llame 
 {"rows":[{"发文字号":"某政发〔2026〕15号","成文日期":"二〇二六年三月十日"}]}
 ```
 
-Salida:
+Salida (una entrada de `issues`):
 
 ```json
 {
-  "id": "dsh-gongwen-word-check.GW-002.de09b5a6",
+  "id": "dsh-gongwen-word-check.GW-002.71b7a263",
   "ruleId": "GW-002",
   "severity": "warn",
   "locator": {
-    "field": "signedAt",
-    "row": 1
+    "row": 1,
+    "column": "signedAt"
   },
   "found": "第 1 行「signedAt」的值「二〇二六年三月十日」无法解析为日期",
-  "expected": "「signedAt」应为 2026-03-15 或 2026-03-15 09:30 这样的可解析日期",
+  "expected": "「signedAt」应为 2026-03-15、2026-03-15 09:30 或 2026年3月15日这样的可解析日期",
+  "basis": "《党政机关公文格式》（GB/T 9704-2012） 7.3.5.4 成文日期中的数字：「用阿拉伯数字将年、月、日标全，年份应标全称，月、日不编虚位（即 1 不编为 01）。」［原则性条款推论，非针对本项的明文要求］",
   "fix": "核对日期写法；本条不会因为无法解析而跳过该行"
 }
 ```
@@ -188,7 +189,7 @@ Es la salida real del complemento sobre su propio fixture de prueba `GW-002`, no
 | Nuestro título es largo. ¿De dónde sale el límite de longitud? | `GW-005` señala un título que supera el límite configurado de 60 caracteres. Esa cifra es el valor por defecto de este paquete de reglas, no un número de la norma: la norma de formato fija un cuerpo 2-hao para el título y no da ningún límite de caracteres, así que si su unidad redacta títulos más largos, aumente `maxTitleLength` en Config (o `maxLength` en el paquete de reglas) o desactive la regla. La regla solo cuenta caracteres: no juzga la redacción del título. |
 | Dos filas llevan el mismo número de documento. | `GW-006` señala el número repetido; compara los valores ignorando los espacios y un acierto suele significar un número reutilizado o mal copiado que una persona debe confirmar. Cuando se usa `files`, el mismo número en varios archivos también se señala; no decide cuál de los documentos debería llevar ese número. |
 
-- **Los informes incluyen avisos de lectura** — la salida de la herramienta también trae un campo `warnings` (en la vista y en `reportJson`) con avisos no fatales al leer el material (columnas desconocidas, fechas y horas ilegibles, campos ausentes, etc.); es un arreglo vacío si no hay ninguno.
+- **Los informes incluyen avisos de lectura** — la salida estructurada de la herramienta trae un campo `warnings` con avisos no fatales al leer el material (columnas desconocidas, fechas y horas ilegibles, campos ausentes, etc.); es un arreglo vacío si no hay ninguno. El informe Markdown lo construye `output.render`.
 
 ## Normas que sigue
 
@@ -409,7 +410,7 @@ node samples/quickstart/run.mjs --json
 # => {"tool":"gongwen_word_check","issueCount":1,"summary":{"error":0,"warn":1,"info":0},"skippedCount":1}
 ```
 
-La entrada del ejemplo está en `samples/quickstart/input/`, la salida esperada en `samples/quickstart/expected/result.json` y una captura en `docs/assets/quickstart.png`. El diagrama de estructura y los banners hero programáticos se siguen generando con [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) (Pillow dibuja el banner hero localizado, un SVG escrito a mano dibuja el diagrama de estructura; se pueden reejecutar sin riesgo: `python scripts/gen-readme-assets.py`); el **hero del README es ahora una captura real**, `docs/assets/dsh-gongwen-word-check-tool-card-2026-12-13.png`, tomada con Playwright después de que la interfaz web de DSH dsh-v0.3.0-rc.1 renderizara una sesión fixture con la salida real de la herramienta creada por la tubería de `00-live/fleet-2026-12-13/assets/toolview-capture/` en un `DSH_HOME` aislado (2026-12-13). Los banners hero generados antiguos, el diagrama de flujo y las imágenes de demostración permanecen en `docs/assets/` para enlaces externos.
+La entrada del ejemplo está en `samples/quickstart/input/`, la salida esperada en `samples/quickstart/expected/result.json` y una captura en `docs/assets/quickstart.png`. El diagrama de estructura y los banners hero programáticos se siguen generando con [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) (Pillow dibuja el banner hero localizado, un SVG escrito a mano dibuja el diagrama de estructura; se pueden reejecutar sin riesgo: `python scripts/gen-readme-assets.py`); el **hero del README es ahora una captura real**, `docs/assets/dsh-gongwen-word-check-tool-card-2026-12-13.png`, tomada con Playwright después de que la interfaz web de DSH dsh-v0.3.0-rc.1 renderizara una sesión fixture con la salida real de la herramienta creada por la tubería de `00-live/fleet-2026-12-13/assets/toolview-capture/` en un `DSH_HOME` aislado (2026-12-13). El diagrama de estructura se ha regenerado para el paquete de reglas y los formatos de entrada actuales; los banners hero generados antiguos y las imágenes de demostración permanecen en `docs/assets/` para enlaces externos.
 
 Temas: `deepseek-harness`, `dsh`, `dsh-plugin`, `cordis`, `gongwen`, `word`
 

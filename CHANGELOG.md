@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- README (all five languages): align the GW-002 example with the current issue
+  shape (the locator uses `column`, the new expected wording and the `basis`
+  field) and remove the retired `reportJson`/`ReportView` from the current
+  warnings description; the tool returns structured output and is still
+  rendered to Markdown by `output.render`.
+- README assets: regenerated the structure diagrams with the `2026.2` rule-pack
+  badge, CSV/TSV input labels and the current structured/`SARIF` output label;
+  the generator source was updated to match.
+- Docs: record a direct DSH tool-registry dispatch verification in the
+  compatibility record.
+
 ## [0.3.0] - 2026-12-16
 
 ### Added

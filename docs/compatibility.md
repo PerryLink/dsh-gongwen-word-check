@@ -46,6 +46,10 @@ Verified in this pass:
   and `--dump-config-schema` imports the module and projects its Config schema.
   The schema command still exited 1 on an unrelated profile warning
   (`config/skillsUrls/items`), which does not involve this plugin.
+- A direct DSH `0.3.0-rc.3` tool-registry dispatch (the registry composition,
+  not a model step) ran `gongwen_word_check` against the built plugin. The
+  returned `value` was the registered canonical output and the `meta` carried
+  `presentationMeta` (`summary`, counts, issues and skipped entries).
 - The client factory is exercised in Node by `tests/client-module.test.ts`;
   the feature SVG was rendered outside the host to check light/dark contrast.
 

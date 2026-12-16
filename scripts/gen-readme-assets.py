@@ -103,7 +103,7 @@ HERO = {
         title_lines=["公文台账", "逐项核对"],
         value=["七条规则，逐栏核台账文字", "差异落到行号、栏名与改法"],
         sub="只列差异，不判合规；定性结论留给审核人。",
-        meta="gongwen_word_check · GW-001…007 · JSON/YAML",
+        meta="gongwen_word_check · JSON/YAML/CSV/TSV",
         foot="Apache-2.0 · 社区插件 · 无网络 · 不调模型",
         spec_kicker="样本 · 发文字号",
         spec_chip="GW-001 · warn",
@@ -137,7 +137,7 @@ HERO = {
         title_lines=["Register", "check"],
         value=["Seven rules over the register's text", "Every difference gets a row + field"],
         sub="Differences only — the verdict stays yours.",
-        meta="gongwen_word_check · GW-001…007 · JSON/YAML",
+        meta="gongwen_word_check · JSON/YAML/CSV/TSV",
         foot="Apache-2.0 · community plugin · offline · no model calls",
         spec_kicker="SPECIMEN · DOCUMENT NUMBER",
         spec_chip="GW-001 · warn",
@@ -541,17 +541,17 @@ def flow_svg(skin: str) -> str:
                  "Seven rules read the text a register records. Layout is outside the boundary.",
                  14, s["sub"])
     )
-    badge_text = "rules/gongwen-word-check.yaml · v2026.1"
+    badge_text = "rules/gongwen-word-check.yaml · v2026.2"
     badge_w = tw(badge_text, 11, "mono") + 26
     parts.append(rect(1056 - badge_w, 34, badge_w, 28, 14, s["accent_soft"]))
     parts.append(svg_text(1056 - badge_w + 13, 52.4, badge_text, 11, s["accent"], mono=True))
 
     parts.append(
-        svg_text(44, 112, "IN · rows[] · issuer / year / checkedAt · JSON or YAML",
+        svg_text(44, 112, "IN · rows[] · issuer / year / checkedAt · JSON/YAML/CSV/TSV",
                  11, s["faint"], mono=True)
     )
     parts.append(
-        svg_text(1056, 112, "OUT · issues[] + skipped[] · markdown + reportJson",
+        svg_text(1056, 112, "OUT · issues[] + skipped[] + execution · optional SARIF",
                  11, s["faint"], mono=True, anchor="end")
     )
     parts.append(f'<line x1="44" y1="126" x2="1056" y2="126" stroke="{s["edge"]}" stroke-width="1"/>')
@@ -571,7 +571,7 @@ def flow_svg(skin: str) -> str:
     parts.append(rect(60, 196, 512, 32, 10, s["band"], s["edge"], 1))
     parts.append(svg_text(74, 216.5, "rows[]", 11.5, s["text"], mono=True, bold=True))
     parts.append(svg_text(132, 216.5, "issuer · year · checkedAt", 11, s["sub"], mono=True))
-    parts.append(svg_text(558, 216.5, "JSON | YAML", 11, s["faint"], mono=True, anchor="end"))
+    parts.append(svg_text(558, 216.5, "JSON | YAML | CSV | TSV", 11, s["faint"], mono=True, anchor="end"))
 
     fields = [
         ("docNo", "发文字号", [("GW-001", "pattern", "warn"), ("GW-006", "unique", "warn")], None),

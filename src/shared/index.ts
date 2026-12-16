@@ -1,12 +1,9 @@
 /**
  * Shared compliance kit for the `dsh-*` checker plugin family.
  *
- * This directory is the single source of truth. `scripts/sync-shared.mjs`
- * mirrors it into `<plugin>/src/shared/` so that every published plugin package
- * stays self-contained (no `../` imports across package boundaries), while the
- * family still shares exactly one implementation of the output contract, the
- * wording guard, the rule-pack validator, the calendar helpers and the
- * document extractors.
+ * This package carries a self-contained copy: the rule/report core is vendored
+ * under `./engine` and the remaining helpers are local copies. Keep every
+ * import inside the package boundary; there is no cross-package `../` import.
  */
 
 export * from './report.ts'
