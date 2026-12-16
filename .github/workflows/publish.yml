@@ -3,20 +3,30 @@ name: publish
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Tag to publish, for example v0.3.0'
+        required: true
+        type: string
 
 permissions:
   contents: write # GitHub Release
-  id-token: write # npm provenance
+  id-token: write # npm trusted publishing (OIDC) and provenance
 
 concurrency:
-  group: publish-${{ github.ref }}
+  group: publish-${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref }}
       - uses: pnpm/action-setup@v6
         with:
           version: 11.7.0
@@ -24,92 +34,49 @@ jobs:
         with:
           node-version: 24.22.3
           cache: pnpm
-          registry-url: 'https://registry.npmjs.org'
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run typecheck
-      - run: pnpm test
+      - run: pnpm run check
       - run: pnpm run build
-      # "npm stage" only exists from npm 11.15.0, and the runner's bundled npm
-      # can be older - without this the step dies with
-      # 'Unknown command: "stage"'.
-      - name: Upgrade npm so the stage command exists
+      # npm trusted publishing needs a recent npm CLI. The runner's bundled npm
+      # can be older.
+      - name: Upgrade npm for trusted publishing
         shell: bash
         run: |
           npm install -g npm@^11.15.0
           echo "npm: $(npm --version)"
-      - name: Verify the tag matches the package version
+      - name: Verify the release ref matches the package version
         shell: bash
         run: |
+          ref="${RELEASE_REF}"
           tag="v$(node -p "require('./package.json').version")"
-          if [ "${GITHUB_REF_NAME}" != "${tag}" ]; then
-            echo "tag ${GITHUB_REF_NAME} does not match package version ${tag}"
+          if [ "${ref}" != "${tag}" ]; then
+            echo "release ref ${ref} does not match package version ${tag}"
             exit 1
           fi
-      # This account's npm granular access tokens are stage-only. npm refuses a
-      # direct publish with them ("this token can only publish to a staging
-      # area") and refuses them outright for a package name that does not exist
-      # yet, so neither "npm publish" nor "pnpm publish" can deliver here.
-      #
-      # "npm stage publish" is the path that works for both, and it is what
-      # creates the package name the first time. A staged version is NOT
-      # installable until a maintainer approves it with 2FA (npm web UI, or
-      # "npm stage approve <stage-id>").
-      #
-      # Once the package exists and a trusted publisher is configured for this
-      # repository, replace this step with "npm publish --provenance".
-      # Try a direct publish first: a "Read and write" granular token still
-      # publishes straight to the registry and the version becomes installable
-      # immediately. A "Read and write (stage only)" token is refused with
-      # E_STAGE_REQUIRED, and for that one the version is staged instead - which
-      # also creates the package name the first time, but leaves the version
-      # uninstallable until a maintainer approves it with 2FA.
-      #
-      # Once the package exists and a trusted publisher is configured for this
-      # repository, the direct branch is what will do the work.
-      - name: Publish to npm
+          if ! git rev-parse -q --verify "refs/tags/${ref}" >/dev/null; then
+            echo "release ref ${ref} is not a tag"
+            exit 1
+          fi
+          head="$(git rev-parse HEAD)"
+          tagcommit="$(git rev-list -n 1 "refs/tags/${ref}")"
+          if [ "${head}" != "${tagcommit}" ]; then
+            echo "checked-out commit ${head} is not the commit of tag ${ref} (${tagcommit})"
+            exit 1
+          fi
+      # The account's long-lived npm tokens cannot publish this package. npm
+      # trusted publishing uses the GitHub Actions OIDC identity (id-token:
+      # write) and produces provenance, with no NODE_AUTH_TOKEN in this job.
+      - name: Publish to npm with trusted publishing
         shell: bash
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           version="$(node -p "require('./package.json').version")"
           if npm view "dsh-gongwen-word-check@${version}" version >/dev/null 2>&1; then
             echo "dsh-gongwen-word-check@${version} is already live on the registry; nothing to do"
             exit 0
           fi
-          set +e
-          out="$(npm publish --provenance --access public 2>&1)"
-          status=$?
-          set -e
-          printf '%s\n' "$out"
-          if [ "$status" -eq 0 ]; then
-            echo "published dsh-gongwen-word-check@${version} directly"
-            exit 0
-          fi
-          if printf '%s' "$out" | grep -qE 'E_STAGE_REQUIRED|staging area'; then
-            echo "this token is stage-only; staging dsh-gongwen-word-check@${version} instead"
-            npm stage publish --provenance --access public
-            exit $?
-          fi
-          if printf '%s' "$out" | grep -qE 'E409|EPUBLISHCONFLICT|previously published'; then
-            echo "dsh-gongwen-word-check@${version} already exists; treating this as done"
-            exit 0
-          fi
-          exit "$status"
-      # Advisory: say which of the two resting states the version is in, so the
-      # run summary does not read as "published" when it is only queued.
-      - name: Report the staged state (advisory)
-        shell: bash
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          version="$(node -p "require('./package.json').version")"
-          if npm view "dsh-gongwen-word-check@${version}" version >/dev/null 2>&1; then
-            echo "dsh-gongwen-word-check@${version} is live on the registry"
-            exit 0
-          fi
-          echo "::notice::dsh-gongwen-word-check@${version} is staged and awaits maintainer approval with 2FA"
-          npm stage list "dsh-gongwen-word-check" || true
+          npm publish --provenance --access public
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref_name }}
           generate_release_notes: true

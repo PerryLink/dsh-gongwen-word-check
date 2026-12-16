@@ -65,7 +65,9 @@ configuration keys.
 ## Publishing
 
 Push a `v<version>` tag matching `package.json`; `.github/workflows/publish.yml` re-runs the
-gate and publishes to npm with provenance, then cuts a GitHub Release.
+gate and publishes to npm with trusted publishing (GitHub OIDC, no long-lived token), then
+cuts a GitHub Release. For recovery of an existing tag, run the `publish` workflow manually
+with its `ref` input set to that tag.
 
 ## License
 
