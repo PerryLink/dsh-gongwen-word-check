@@ -50,12 +50,17 @@ Verified in this pass:
   not a model step) ran `gongwen_word_check` against the built plugin. The
   returned `value` was the registered canonical output and the `meta` carried
   `presentationMeta` (`summary`, counts, issues and skipped entries).
+- The real DSH `commands` service registered and executed
+  `/gongwen <csv-file>` with a minimal Agent/Session stub: the handler returned
+  `success`, wrote the report, and emitted `command/run` and `command/done`.
+- The real DSH `skills` registry registered `gongwen-word-check` and resolved
+  its bundled content and resource base.
 - The client factory is exercised in Node by `tests/client-module.test.ts`;
   the feature SVG was rendered outside the host to check light/dark contrast.
 
 Not verified in this pass:
 
-- No real model-driven tool call or `/gongwen` command run.
+- No full model-driven Agent turn (with an LLM) ran the tool.
 - No browser rendering of the custom Web card and plugin detail page; no new
   screenshot was captured. The README screenshot is the host's generic card
   captured on `0.3.0-rc.1`, before the dedicated card existed.

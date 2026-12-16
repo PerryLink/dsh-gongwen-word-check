@@ -12,8 +12,8 @@
 - README assets: regenerated the structure diagrams with the `2026.2` rule-pack
   badge, CSV/TSV input labels and the current structured/`SARIF` output label;
   the generator source was updated to match.
-- Docs: record a direct DSH tool-registry dispatch verification in the
-  compatibility record.
+- Docs: record direct DSH tool-registry, command-service and skill-registry
+  verification in the compatibility record.
 
 ## [0.3.0] - 2026-12-16
 
