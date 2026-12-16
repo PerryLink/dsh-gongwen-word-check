@@ -22,6 +22,7 @@ export interface WallClock {
 }
 
 const DATE_PATTERN = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/
+const CHINESE_DATE_PATTERN = /^(\d{4})年(\d{1,2})月(\d{1,2})日$/
 const TIME_PATTERN = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/
 
 function pad(value: number, width = 2): string {
@@ -38,14 +39,15 @@ export function isRealDate(year: number, month: number, day: number): boolean {
 
 /**
  * Parse a wall-clock timestamp.
- * @param raw - text such as `2026-03-15 08:30`, `2026-03-15T08:30:00` or `2026/3/5`.
+ * @param raw - text such as `2026-03-15 08:30`, `2026-03-15T08:30:00`, `2026/3/5`
+ *   or the standard's `2026年3月5日`.
  * @returns the parsed value, or `undefined` when the text is not a date.
  */
 export function parseWallClock(raw: string): WallClock | undefined {
   const text = raw.trim().replace(/[T\s]+/, ' ')
   if (text === '') return undefined
   const [datePart, timePart] = text.split(' ', 2)
-  const dateMatch = DATE_PATTERN.exec(datePart ?? '')
+  const dateMatch = DATE_PATTERN.exec(datePart ?? '') ?? CHINESE_DATE_PATTERN.exec(datePart ?? '')
   if (dateMatch === null) return undefined
   const year = Number.parseInt(dateMatch[1] as string, 10)
   const month = Number.parseInt(dateMatch[2] as string, 10)

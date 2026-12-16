@@ -2,22 +2,22 @@
 
 <img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-tool-card-2026-12-13.png" width="100%" alt="dsh-gongwen-word-check real tool-result-card: the gongwen_word_check call expanded in the DeepSeek Harness Web UI, showing its input arguments and output report">
 
-<sub>Real screenshot (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): the Web UI rendering of the <code>gongwen_word_check</code> tool result — the document register file path as input and the tool's genuine Markdown report as output. The session is a fixture built from the real tool output and loaded by the host, not a mockup.</sub>
+<sub>Real screenshot (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): the Web UI rendering of the <code>gongwen_word_check</code> tool result — the document register file path as input and the tool's genuine Markdown report as output. The session is a fixture built from the real tool output and loaded by the host, not a mockup. (This is the host's generic tool card as captured on rc.1; since 0.3.0 the plugin ships its own card.)</sub>
 
 # dsh-gongwen-word-check
 
-Current version `0.2.23`.
+Current version `0.3.0`.
 
 **Check a document register item by item — you get a list of which row, which column, and what to fix; the verdict stays with the reviewer.**
 
-A data-only checker plugin for DeepSeek Harness: it reads one official-document register (one row per issued document), applies the versioned rule pack it ships (GW-001..GW-007) to the text the register records, and lists only the differences it can point to inside the material — never a compliance verdict, never a liability finding.
+A data-only checker plugin for DeepSeek Harness: it reads one or more official-document registers (one row per issued document; JSON, YAML, CSV or TSV through `file`, `files` or `material`), applies the versioned rule pack it ships (GW-001..GW-007) to the text the register records, and lists only the differences it can point to inside the material — never a compliance verdict, never a liability finding.
 
-Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Last verified on DeepSeek Harness `dsh-v0.3.0-rc.3` (2026-12-16).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibility)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibility)
 [![npm](https://img.shields.io/npm/v/dsh-gongwen-word-check?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-gongwen-word-check)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-gongwen-word-check/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-gongwen-word-check/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#compatibility)
@@ -55,7 +55,7 @@ register column   field key   what the check asks
 ```
 
 - **Who it is for**: document drafters, secretariat staff and reviewers of an issuing office; no command line required — hand the material over in chat.
-- **What you give it**: the source material the check works on (a table, register or document); the original is never modified. Excel can be converted to JSON/YAML first, in chat if the platform supports it.
+- **What you give it**: the source material the check works on (a table, register or document); the original is never modified. Excel/Word can be converted to JSON, YAML, CSV or TSV first; CSV/TSV can be passed directly, in chat if the platform supports it.
 - **What you get back**: a list of "which row, which column, what is missing, how to fix it"; every check that could not run is listed in `skipped` with its reason.
 
 <picture>
@@ -123,14 +123,16 @@ Every PerryLink plugin is listed in the built-in DSH Desktop market: **Market �
 
 ## Core capabilities
 
-`dsh-gongwen-word-check` registers the `gongwen_word_check` tool: it reads one document register (JSON or YAML), applies a versioned rule pack, and returns a report.
+`dsh-gongwen-word-check` registers the `gongwen_word_check` tool: it reads one or more document registers (JSON, YAML, CSV or TSV; `file`, `files` or `material`), applies a versioned rule pack, and returns a report.
 
 - **Seven rules in one data pack** — the rule pack is data, not code (`rules/gongwen-word-check.yaml`); replacing it switches the whole rule set without touching a line of TypeScript.
-- **Read-only on the material** — accepts JSON or YAML and never modifies the original; pure ESM, no network requests, no model calls.
-- **No fabricated citations** — every rule carries `document` / `number` / `clause` / `excerpt` / `kind` / `source`; `excerpt` must be a verbatim quotation, and a rule whose clause text is not quoted verbatim says so in the `excerpt` itself and stays marked `derived-from-principle`.
+- **Read-only on the material** — accepts JSON, YAML, CSV or TSV (`file`, `files` or `material`) and never modifies the original; pure ESM, no network requests, no model calls.
+- **No fabricated citations** — every rule carries `document` / `number` / `clause` / `excerpt` / `kind` / `source`; `excerpt` must be a verbatim quotation when a clause exists, and a rule with no applicable clause says so in the `excerpt` (for example GW-007). The GB/T rules quote the verified text but remain `derived-from-principle`, because they apply to a register rather than the document itself.
 - **Severity follows the evidence** — `derived-from-principle` is capped at `warn`, institutional configuration (`institutional-configuration`) at `info`, and a test asserts it.
 - **An empty issue list is never "nothing is wrong"** — every check that could not run is reported in `skipped` with its reason; a rule whose required list is unset reports itself in `skipped` rather than passing silently.
 - **No adjudicating wording** — the report lists differences and never pronounces on compliance, liability or correctness; a wording guard enforces this and every report carries the disclaimer.
+- **Structured result** — the tool returns structured `issues` / `skipped` / `clean` / `execution` and can produce SARIF on request; the Markdown report is built by `output.render`.
+- **0.3.0 surfaces** — a dedicated Web tool card, plus a bundled `gongwen-word-check` skill and `/gongwen` command where the profile provides skills and commands; the tool still works without them.
 
 | Rule | Check | Severity | Basis kind |
 |---|---|---|---|
@@ -139,7 +141,7 @@ Every PerryLink plugin is listed in the built-in DSH Desktop market: **Market �
 | `GW-003` | the document kind comes from your vocabulary (unset out of the box) | info | local |
 | `GW-004` | a main recipient is recorded | warn | principle |
 | `GW-005` | the title is not over the configured length | warn | principle |
-| `GW-006` | document numbers are unique in the register | warn | principle |
+| `GW-006` | document numbers are unique in the register (across files when `files` is used) | warn | principle |
 | `GW-007` | the title holds no unreplaced template placeholder | warn | principle |
 
 ### Examples
@@ -175,16 +177,16 @@ Output:
 
 *Observed from `dsh-gongwen-word-check/tests/fixtures/GW-002/GW-002-unsafe.json`; `dsh-gongwen-word-check/tests/fixtures/GW-002/cases.json` expects GW-002 count 1; run via `dsh-gongwen-word-check/lib/index.mjs` against `dsh-gongwen-word-check/rules/gongwen-word-check.yaml`*
 
-This is the plugin's real output on its own `GW-002` test fixture, not a mock-up. The finding text is emitted in Chinese because the material is. The rule pack does not invent citations, so every finding names the clause it applies and says whether that clause text was obtained this pass.
+This is the plugin's real output on its own `GW-002` test fixture, not a mock-up. The finding text is emitted in Chinese because the material is. The rule pack does not invent citations, so every finding names the clause it applies and shows the verbatim excerpt (or says there is no applicable clause).
 
 | You ask | What it answers |
 |---|---|
 | The document number was typed with square brackets instead of 〔〕. | `GW-001` reports the row: the pattern it was configured with requires hexagonal brackets 〔〕 around the year, so the 〔〕 form is the one to write. The rule only checks the document number's form — the issuer code itself is set by your unit, so it does not judge whether the code is the right one, nor whether serial numbers are consecutive or reused. |
-| The signing date is written the way a document usually carries it, in Chinese numerals. | `GW-002` reports that it cannot parse the value. It reads `2026-03-15` and `2026-03-15 09:30`; a Chinese-numeral date has to be normalised into one of those forms, or the rule switched off. The rule also does not check the signing date against the dispatch date — that is internal to the issuing workflow. |
+| The signing date is written the way a document usually carries it, in Chinese numerals. | `GW-002` reports that it cannot parse the value. It reads `2026-03-15`, `2026-03-15 09:30` and the standard `2026年3月15日`; a Chinese-numeral date has to be normalised into one of those forms, or the rule switched off. The rule also does not check the signing date against the dispatch date — that is internal to the issuing workflow. |
 | We never configured the list of document kinds for our unit. Does `GW-003` quietly pass? | No. `GW-003` carries no built-in list, so with `values` unset it appears in the report's `skipped` rather than passing silently. The regulation lists fifteen main kinds, but the pack does not hard-code them — which kinds your unit may use is your own decision. The rule also does not judge which kind a given document ought to have used. |
 | A row leaves the main-recipient column blank. | `GW-004` reports that row, because without a main recipient there is nothing to confirm who the document was sent to. It checks that the column is filled in, not whether the recipient range is the right one — who is addressed and who is copied is a drafting decision. |
-| Our title is long. Where does the length limit come from? | `GW-005` reports a title longer than the configured ceiling of 60 characters. That figure is this rule pack's default, not a standard number: the format standard fixes a 2-hao typeface for the title and gives no character limit, so if your unit writes longer titles, raise `maxLength` or switch the rule off. The rule only counts characters — it does not judge the wording of the title. |
-| Two rows carry the same document number. | `GW-006` reports the repeated number; it compares values ignoring whitespace, and a hit usually means a reused or mistyped number that a human has to confirm. It does not decide which of the two documents should hold that number. |
+| Our title is long. Where does the length limit come from? | `GW-005` reports a title longer than the configured ceiling of 60 characters. That figure is this rule pack's default, not a standard number: the format standard fixes a 2-hao typeface for the title and gives no character limit, so if your unit writes longer titles, raise `maxTitleLength` in Config (or `maxLength` in the rule pack) or switch the rule off. The rule only counts characters — it does not judge the wording of the title. |
+| Two rows carry the same document number. | `GW-006` reports the repeated number; it compares values ignoring whitespace, and a hit usually means a reused or mistyped number that a human has to confirm. When `files` is used, the same number appearing across files is also reported; it does not decide which document should hold that number. |
 
 - **Reports include parser warnings** — the tool output also carries a `warnings` field (in both the ReportView and `reportJson`) collecting non-fatal notes from reading the material (unknown columns, unparseable timestamps, missing fields, and so on); it is an empty array when there are none.
 
@@ -214,12 +216,7 @@ This is the plugin's real output on its own `GW-002` test fixture, not a mock-up
 > (its number carries `/T`), and chapter 1 states that documents of other organs and units "may be implemented
 > by reference".
 >
-> **Yet every rule's `excerpt` still says the clause text was not obtained this pass, and every rule remains
-> `warn` or `info`.** The reason is not that the text is missing but that **the objects differ**: the clauses
-> govern the layout of the document itself, while this plugin checks *the text a register records*. Labelling a
-> blank column a `direct` breach of 7.3.2 would dress a register gap up as a layout violation. The pack header
-> and every rule's `note` state this, and section 5 of `rules/evidence/clause-verification-gbt9704.md` records
-> the reasoning rule by rule.
+> **Every rule now quotes the verified clause text in `excerpt`, while `kind` stays `derived-from-principle`.** The reason is not missing text but **different objects**: clauses regulate the layout and elements of the document itself, while this plugin checks *the text a register records*. Calling an empty column a `direct` violation of 7.3.2 would turn a register gap into a layout violation. The pack's header and each rule's `note` state this, and section 5 of `rules/evidence/clause-verification-gbt9704.md` records the reasoning rule by rule.
 >
 > Two thresholds are local, and the pack says so. The title-length ceiling (`GW-005`, 60 characters) is **this
 > rule pack's default, not a standard figure** — 7.3.1 fixes only a 2-hao typeface for the title, and **no
@@ -259,6 +256,10 @@ All tunables are Schemastery `Config` fields in `src/config.ts` (changeable from
 | `rulesFile` | string | `rules/gongwen-word-check.yaml` | Rule-pack path, relative to the package root |
 | `disabledRules` | string[] | `[]` | Rule ids to stop running; each appears in `skipped` |
 | `onlyRules` | string[] | `[]` | Run only these rule ids; empty runs every rule |
+| `docKinds` | string[] | `[]` | Institutional document-kind vocabulary; empty keeps the rule-pack value (shipped empty) |
+| `maxTitleLength` | number | `0` | Institutional title-length limit; 0 keeps the rule-pack value (shipped 60) |
+| `placeholderTerms` | string[] | `[]` | Template placeholder terms; empty keeps the rule-pack value |
+| `maxMaterialBytes` | number | `20971520` | Maximum material size in bytes per file |
 | `skipNotes` | string | `""` | Note appended to every `skipped` reason |
 | `timeoutMs` | number | `120000` | Cooperative tool timeout budget |
 
@@ -283,7 +284,7 @@ Example override in your profile patch:
 
 ## Material format
 
-The tool accepts JSON or YAML:
+The tool accepts JSON, YAML, CSV or TSV (`file`, `files` or `material`, exactly one); multiple files are each checked and `unique` rules are compared across files:
 
 ```yaml
 issuer: 某某机关
@@ -294,11 +295,11 @@ rows:
       抄送机关: 某某办公室, 密级: 公开, 紧急程度: 平件 }
 ```
 
-Column names are matched case-insensitively and ignoring spaces, underscores and hyphens; the register's own column names are kept, so a finding names the column it actually read. Dates may be `2026-03-10` or `2026-03-10 09:30` — a Chinese-numeral date is reported as unparseable on purpose. Fields are optional at the reader layer and validated by the check engine, so a partially exported register produces "missing item" findings instead of a crash.
+Column names are matched case-insensitively and ignoring spaces, underscores and hyphens; the register's own column names are kept, so a finding names the column it actually read. Dates may be `2026-03-10`, `2026-03-10 09:30` or the standard `2026年3月10日`; a Chinese-numeral date is reported as unparseable on purpose. A CSV/TSV header is the first row; unrecognised columns are reported in `warnings`. Fields are optional at the reader layer and validated by the check engine, so a partially exported register produces "missing item" findings instead of a crash.
 
 ## Rule sources
 
-Rule data lives in `rules/gongwen-word-check.yaml`, separated from the code: every rule carries document, number, clause in the source's own numbering, a verbatim excerpt, and a source URL. The pack's header states the citation gap in full, and each rule's `note` repeats the part that matters for that rule. The load-time guard that normally enforces "an excerpt must be a real quotation of at least eight characters" cannot tell a quotation from a description — so this pack leans on the header, the per-rule notes, and a test that asserts every `excerpt` admits the gap. A pack that overstates its basis fails at load time instead of producing a confident-looking report. The boundaries confirmed during verification and the conclusions deliberately **not** drawn ship in the bundled `rules/evidence/` directory.
+Rule data lives in `rules/gongwen-word-check.yaml`, separated from the code: every rule carries document, number, clause in the source's own numbering, a verbatim excerpt, and a source URL; where no clause can be quoted, the excerpt says so (for example `GW-007`). The pack's header states the citation status and each rule's `note` explains the basis and the object it applies to. The load-time guard requires the verbatim excerpt to be present and long enough, and enforces the severity ceiling; the boundaries confirmed during verification and the conclusions deliberately **not** drawn ship in the bundled `rules/evidence/` directory.
 
 ## FAQ
 
@@ -326,34 +327,33 @@ No. Every check that could not run is listed in `skipped` with its reason (for e
 <details>
 <summary>Must we rewrite Chinese-numeral dates and square-bracket numbers?</summary>
 
-Not necessarily, but those forms are reported honestly: `GW-001`'s pattern requires the year in hexagonal brackets 〔〕, so a square-bracket number is reported; `GW-002` reads only `2026-03-15` and `2026-03-15 09:30`, so a Chinese-numeral date is reported as unparseable. If your unit keeps the conventional forms, widen `pattern` or disable the rule — the plugin does not dictate your house style.
+Not necessarily, but those forms are reported honestly: `GW-001`'s pattern requires the year in hexagonal brackets 〔〕, so a square-bracket number is reported; `GW-002` reads `2026-03-15`, `2026-03-15 09:30` and `2026年3月15日`, so a Chinese-numeral date is reported as unparseable. If your unit keeps the conventional forms, widen `pattern` or disable the rule — the plugin does not dictate your house style.
 
 </details>
 
 <details>
 <summary>Our register is an Excel export. Can we use it directly?</summary>
 
-Yes — convert it to JSON or YAML first; in chat the platform can do the conversion for you if supported. The tool only reads the material and never modifies the original. Fields are optional at the reader layer and validated by the check engine, so a partial export yields missing-item findings rather than a crash.
+Yes — convert it to JSON, YAML, CSV or TSV first; CSV/TSV can be passed directly, and in chat the platform can do the conversion for you if supported. The tool only reads the material and never modifies the original. Fields are optional at the reader layer and validated by the check engine, so a partial export yields missing-item findings rather than a crash.
 
 </details>
 
 <details>
 <summary>Will it cope with a whole year of documents at once?</summary>
 
-The tool works in both `native` and `ptc` modes; for batch work (a year of registers or a whole directory) use `ptc`, where the schema cost is paid once. The checks themselves are local column matching plus date arithmetic — no network requests, no model calls; `timeoutMs` (default 120 s) is the cooperative timeout budget.
+The tool works in both `native` and `ptc` modes; pass several files at once with `files` (each is checked and `unique` rules are compared across files), and use `ptc` for larger batches where the schema cost is paid once. The checks themselves are local column matching plus date arithmetic — no network requests, no model calls; `timeoutMs` (default 120 s) is the cooperative timeout budget.
 
 </details>
 
 ## Troubleshooting
 
 - **`GW-001` fires on a number I consider correct.** The pattern requires the year in **hexagonal brackets 〔〕**; a number written with `[]`, `（）` or a hyphen fails. Adjust `pattern` to your house style.
-- **`GW-002` fires on a Chinese-numeral date.** The reader accepts `2026-03-10`; a date written in Chinese numerals is reported as unparseable on purpose so you can decide whether to normalise the export.
-- **`GW-003` never runs.** Its vocabulary ships empty. Which document names count as kinds is your institution's call, and the plugin will not guess.
-- **`GW-005` fires on a title that fits on the page.** The ceiling is 60 characters by default and is a local convention. Raise it, or disable the rule.
-- **`GW-007` does not fire on a title containing the "a certain" character.** That is deliberate; add the character to `terms` if your templates really use it as a placeholder.
+- **`GW-002` fires on a Chinese-numeral date.** The reader accepts `2026-03-10` and `2026年3月10日`; a date written in Chinese numerals is reported as unparseable on purpose so you can decide whether to normalise the export.
+- **`GW-003` does not run out of the box.** Its vocabulary ships empty; set `docKinds` in Config (or `values` in the rule pack) to run it. Which document names count as kinds is your institution's call, and the plugin will not guess.
+- **`GW-005` fires on a title that fits on the page.** The ceiling is 60 characters by default and is a local convention. Raise `maxTitleLength` in Config (or disable the rule).
+- **`GW-007` does not fire on a title containing the "a certain" character.** That is deliberate; add the character to `placeholderTerms` in Config (or `terms` in the rule pack) if your templates really use it as a placeholder.
 - **The plugin installs but the tool never appears.** Check that `main` resolves to `lib/index.mjs` and that `pnpm run build` produced it; a wrong `main` makes the loader skip the entry silently.
-- **`dsh plugin add` refuses the package as incompatible.** The peer range covers `0.1.x` and `0.2.x`; if your runtime sits outside it, grant an explicit exemption: `dsh plugin --profile <name> allow-version dsh-gongwen-word-check@0.1.0 --dsh-version <runtime> --accept-risk`
-- **`check` reports `manifest-peers` as failed.** The static checker compares against a hard-coded peer range that predates the 0.2 line. The runtime enforces peer compatibility at install time, so the declared range is the correct one; this is a known upstream issue in `dsh-plugin-dev`.
+- **`dsh plugin add` refuses the package as incompatible.** `engines.dsh` covers `>=0.2.1-0 <0.4.0-0`; if your runtime sits outside it, adjust the declaration for that host or apply an explicit exemption.
 - **Times look shifted.** All arithmetic is wall-clock on the input strings, with no timezone conversion.
 
 ## What it does not do
@@ -361,19 +361,22 @@ The tool works in both `native` and `ptc` modes; for batch work (a year of regis
 - **It does not issue findings of fact.** It lists only the differences it can point to inside the material, together with the basis it cites; it does not decide compliance, assign liability, or replace the reviewer. It does not decide whether a document is compliant or correctly formatted, nor whether its kind, recipients, or title are appropriate. The conclusion stays with document review staff.
 - **It does not go online, call a model, or upload the material.** All checking happens locally (pure ESM, no network requests, no telemetry); the material never leaves your machine.
 - **It does not modify the source material.** The tool only reads the text you hand it; the original is never written, moved, or overwritten.
-- **Its rules cover only the clauses declared in the rule pack.** This pack implements 7 rules, GW-001–GW-007; anything the rules do not cover is not judged, a clean result is not proof of absence, and every check that could not run is listed in `skipped` with its reason. It checks only the text the register records; layout (typeface, size, margins, seal placement) is out of scope, and dates written in Chinese characters are reported as unparseable.
-- **It accepts JSON/YAML input only.** It does not parse Excel, Word, PDF, or scanned pages, and does no OCR; convert Excel to JSON/YAML first. Input it cannot parse is reported as such, never guessed at.
+- **Its rules cover only the clauses declared in the rule pack.** This pack implements 7 rules, GW-001–GW-007; anything the rules do not cover is not judged, a clean result is not proof of absence, and every check that could not run is listed in `skipped` with its reason. It checks only the text the register records; layout (typeface, size, margins, seal placement) is out of scope, and dates written in Chinese numerals are reported as unparseable.
+- **It accepts JSON/YAML/CSV/TSV input only.** It does not parse Excel, Word, PDF, or scanned pages, and does no OCR; convert Excel/Word to one of those four formats first. Input it cannot parse is reported as such, never guessed at.
+- **It reads only a local workspace.** Materials on an SSH or remote execution host are refused with an explicit error rather than read from the wrong machine.
 - **It does not promise to replace professional judgement.** An empty `issues` list is not a pass; read `issues` together with `skipped`, then apply the judgement of document review staff.
 
 ## Compatibility
 
 | Surface | Status |
 |---|---|
-| Harness | Peer range `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` — verified to accept both `0.2.0-rc.2` and `0.2.1-rc.2`. `engines.dsh` is declared as `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` and is enforced by the host since 0.2.1 |
+| Harness | `engines.dsh` is `>=0.2.1-0 <0.4.0-0`, enforced by the host alone since 0.2.1; verified on DSH 0.3.0-rc.3. The `@deepseek-ai/dsh-tools` and `@deepseek-ai/dsh-error` peers use the same range. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Platforms | All (plain ESM; no native code, no network, no model call) |
 | Tool mode | Works in `native` and `ptc`; for a whole year's register use `ptc` |
 | Standard applicability | GB/T 9704-2012 is a **recommended** national standard (its number carries `/T`); chapter 1 states that documents of other organs and units "may be implemented by reference", so enterprise and public-institution documents fall under reference, not obligation |
+
+Full declared ranges and the verified/unverified scope of this pass: [compatibility record](docs/compatibility.md).
 
 ## Ecosystem & quality
 
@@ -390,12 +393,12 @@ The tool works in both `native` and `ptc` modes; for batch work (a year of regis
 pnpm install                                        # node ^22.19 || >=24
 pnpm run typecheck                                  # tsc --noEmit
 pnpm test                                           # vitest: shared table-plugin suite + paired fixtures
+pnpm run check:client                              # client bundle syntax check
 pnpm run build                                      # tsdown -> lib/index.mjs + lib/index.d.mts
 pnpm run verify:self-contained                      # dependency specs resolve from the registry
 pnpm run check:lockfile                             # lockfile drift check
 pnpm run check:readmes                              # five-language README consistency
 pnpm run check:citations                            # rule-pack citation baseline
-node ../scripts/sync-shared.mjs dsh-gongwen-word-check   # refresh src/shared from ../_shared
 pnpm pack                                           # the published tarball
 ```
 

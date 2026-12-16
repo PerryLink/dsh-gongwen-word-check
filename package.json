@@ -1,6 +1,6 @@
 {
   "name": "dsh-gongwen-word-check",
-  "version": "0.2.23",
+  "version": "0.3.0",
   "description": "公文格式要素核对（按公开的党政机关公文格式标准核对版头与主体要素，仅提示差异，不作出定性结论）",
   "type": "module",
   "main": "lib/index.mjs",
@@ -11,7 +11,8 @@
       "default": "./lib/index.mjs"
     },
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./client": "./client.js"
   },
   "files": [
     "lib",
@@ -23,23 +24,30 @@
     "README-hi.md",
     "locale/*.json",
     "icon.svg",
+    "client.js",
+    "skills",
     "rules",
     "CHANGELOG.md",
     "SECURITY.md",
     "docs/assets/quickstart.png",
     "docs/assets/dsh-gongwen-word-check-tool-card-2026-12-13.png",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "docs/assets/dsh-gongwen-word-check-detail.svg",
     "samples",
-    "TROUBLESHOOTING.md"
+    "TROUBLESHOOTING.md",
+    "docs/compatibility.md"
   ],
   "scripts": {
-    "check": "pnpm run typecheck && pnpm test && pnpm run check:citations && pnpm run check:readmes && pnpm run verify:self-contained && pnpm run check:lockfile",
+    "check": "pnpm run typecheck && pnpm test && pnpm run check:client && pnpm run check:citations && pnpm run check:readmes && pnpm run verify:self-contained && pnpm run check:lockfile",
+    "check:client": "node --check client.js",
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "verify:self-contained": "node scripts/verify-self-contained.mjs",
     "check:lockfile": "node scripts/check-lockfile-drift.mjs",
     "check:readmes": "node scripts/check-readme-sync.mjs",
-    "prepublishOnly": "pnpm run typecheck && pnpm test && pnpm run build && pnpm run verify:self-contained && pnpm run check:lockfile && pnpm run check:readmes && pnpm run check:citations",
+    "prepublishOnly": "pnpm run typecheck && pnpm test && pnpm run check:client && pnpm run build && pnpm run verify:self-contained && pnpm run check:lockfile && pnpm run check:readmes && pnpm run check:citations",
     "prepare": "tsdown",
     "check:citations": "node scripts/check-citations.mjs"
   },
@@ -47,6 +55,13 @@
     "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-tool"
+      ]
     },
     "demo": {
       "sample": "samples/quickstart/input/GW-001-unsafe.json",
@@ -90,22 +105,29 @@
   },
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.1-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0"
+    "dsh": ">=0.2.1-0 <0.4.0-0"
   },
   "packageManager": "pnpm@11.7.0",
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.0.2 || ~4.2.0-alpha.3",
-    "@deepseek-ai/dsh-tools": ">=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.4.0-0 || >=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0 || >=0.3.0-0 <0.4.0-0",
-    "@deepseek-ai/schemastery": "^3.18.2 || ~3.20.0-alpha.3"
+    "@deepseek-ai/cordis": "^4.0.2",
+    "@deepseek-ai/dsh-error": ">=0.2.1-0 <0.4.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.1-0 <0.4.0-0",
+    "@deepseek-ai/schemastery": "^3.18.2"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.0",
-    "@deepseek-ai/dsh-package-manifest": "0.3.0-rc.1",
-    "@deepseek-ai/dsh-tools": "0.3.0-rc.1",
-    "@deepseek-ai/schemastery": "3.20.0",
+    "@deepseek-ai/cordis": "4.2.1",
+    "@deepseek-ai/dsh-agent": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-commands": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-error": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-fs": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-package-manifest": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-skill": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-util-values": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-working-directory": "0.3.0-rc.3",
+    "@deepseek-ai/schemastery": "3.20.1",
     "@types/node": "^22.20.1",
     "vitest": "^3.2.7",
-    "@deepseek-ai/dsh-working-directory": "0.3.0-rc.1",
     "tsdown": "^0.23.1",
     "typescript": "^5.9.3"
   },

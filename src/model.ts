@@ -7,8 +7,10 @@
  * that fits an existing kind is a rule-pack edit, not a code change.
  */
 
+import { detectDelimiter, parseDelimited } from './csv.ts'
 import { canonicaliseRow, parseTable, type TableSpec } from './shared/table.ts'
 import { runTableCheck, type TableCheckOptions, type TableInput } from './shared/rows.ts'
+import type { Report, Execution } from './shared/report.ts'
 import type { Ruleset } from './shared/rules.ts'
 
 /** Tool id exposed to the model, and the row id in `cordis.patch.yml`. */
@@ -50,19 +52,84 @@ export const REQUIRE_ANY_OF = [
   'docKind',
 ]
 
+/** Comparison key for a column name, matching the shared reader's rule. */
+function normaliseName(value: string): string {
+  return value.toLowerCase().replace(/[\s\u3000_-]/g, '')
+}
+
+/** Column names the reader understands; anything else is reported as a warning. */
+function knownColumnNames(): ReadonlySet<string> {
+  const names = [
+    ...Object.values(SPEC.columns).flat(),
+    ...Object.values(SPEC.header ?? {}).flat(),
+    ...(SPEC.rowNumberColumns ?? ['row', '序号', '行号']),
+  ]
+  return new Set(names.map(normaliseName))
+}
+
+const KNOWN_COLUMNS = knownColumnNames()
+
+/** Add warnings for extra columns that will not participate in any check. */
+function addReaderWarnings(table: TableInput): void {
+  const unknown = table.columns.filter((column) => !KNOWN_COLUMNS.has(normaliseName(column)))
+  if (unknown.length > 0) {
+    table.warnings.push(`未识别的列名：${unknown.join('、')}（不会参与检查）`)
+  }
+}
+
 /**
  * Parse the material and attach its canonical field names.
- * @param source - JSON or YAML text.
+ * The canonical form is JSON or YAML; a CSV/TSV export is accepted when the
+ * target extension or the first two lines make the delimiter unambiguous.
+ * @param source - JSON, YAML, CSV or TSV text.
  * @param target - description of where the material came from.
  * @returns the normalized table, with each row's aliases resolved to field names.
  */
 export function parseMaterial(source: string, target: string): TableInput {
-  const table = parseTable(source, target, {
-    ...SPEC,
-    ...(REQUIRE_ANY_OF === undefined ? {} : { requireAnyOf: REQUIRE_ANY_OF }),
-  })
+  const delimiter = detectDelimiter(source, target)
+  let table: TableInput
+  let readerWarnings: string[] = []
+  if (delimiter === undefined) {
+    table = parseTable(source, target, {
+      ...SPEC,
+      ...(REQUIRE_ANY_OF === undefined ? {} : { requireAnyOf: REQUIRE_ANY_OF }),
+    })
+  } else {
+    const parsed = parseDelimited(source, delimiter)
+    readerWarnings = parsed.warnings
+    table = parseTable(JSON.stringify({ rows: parsed.rows }), target, {
+      ...SPEC,
+      ...(REQUIRE_ANY_OF === undefined ? {} : { requireAnyOf: REQUIRE_ANY_OF }),
+    })
+  }
+  table.warnings.push(...readerWarnings)
   for (const row of table.rows) canonicaliseRow(row, SPEC)
+  addReaderWarnings(table)
   return table
+}
+
+/** Count rules that actually ran, and those that ran without a difference. */
+function withExecution(report: Report, ruleset: Ruleset): Report {
+  const declared = ruleset.rules.map((rule) => rule.id)
+  const cross = (ruleset.crossRules ?? []).map((rule) => rule.id)
+  const skipped = new Set<string>()
+  for (const entry of report.skipped) {
+    for (const id of entry.rule.split(',')) {
+      const ruleId = id.trim()
+      if (ruleId !== '') skipped.add(ruleId)
+    }
+  }
+  const executed = declared.filter((id) => !skipped.has(id))
+  const issueRules = new Set(report.issues.map((issue) => issue.ruleId))
+  const clean = executed.filter((id) => !issueRules.has(id))
+  const execution: Execution = {
+    total: declared.length + cross.length,
+    executed: executed.length,
+    skipped: declared.filter((id) => skipped.has(id)).length,
+    manual: 0,
+    unsupported: cross.length,
+  }
+  return { ...report, clean, execution }
 }
 
 /**
@@ -73,7 +140,7 @@ export function parseMaterial(source: string, target: string): TableInput {
  * @returns the report.
  */
 export function runCheck(input: TableInput, ruleset: Ruleset, options: TableCheckOptions) {
-  return runTableCheck(input, ruleset, options)
+  return withExecution(runTableCheck(input, ruleset, options), ruleset)
 }
 
 export type { TableCheckOptions, TableInput }

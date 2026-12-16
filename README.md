@@ -2,22 +2,22 @@
 
 <img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-tool-card-2026-12-13.png" width="100%" alt="dsh-gongwen-word-check 真实工具结果卡片：DeepSeek Harness Web UI 中 gongwen_word_check 工具调用展开后的输入参数与输出核对报告">
 
-<sub>真实截图（2026-12-13，DSH <code>dsh-v0.3.0-rc.1</code>）：Web UI 对 <code>gongwen_word_check</code> 工具结果的真实渲染——输入为公文台账文件路径，输出为工具真实返回的 Markdown 核对报告。会话由真实工具输出构造成 fixture，再交给宿主读取与渲染，非示意图。</sub>
+<sub>真实截图（2026-12-13，DSH <code>dsh-v0.3.0-rc.1</code>）：Web UI 对 <code>gongwen_word_check</code> 工具结果的真实渲染——输入为公文台账文件路径，输出为工具真实返回的 Markdown 核对报告。会话由真实工具输出构造成 fixture，再交给宿主读取与渲染，非示意图。（这是宿主通用工具卡在 rc.1 上的历史截图；0.3.0 起插件提供专用工具卡。）</sub>
 
 # dsh-gongwen-word-check
 
-当前版本 `0.2.23`。
+当前版本 `0.3.0`。
 
 **把公文台账逐项核一遍——输出「哪一行、哪一栏、差什么、怎么补」的清单，定性结论留给审核人。**
 
-面向 DeepSeek Harness 的数据型核查插件：读取一份公文台账（每份已发出的公文一行），按随包的版本化规则包（GW-001..GW-007）核对登记的文字，只列材料内部能逐条指认的差异，不判合规、不认定责任。
+面向 DeepSeek Harness 的数据型核查插件：读取一份或多份公文台账（每份已发出的公文一行；JSON/YAML/CSV/TSV，可用 `file`、`files` 或 `material` 提供），按随包的版本化规则包（GW-001..GW-007）核对登记的文字，只列材料内部能逐条指认的差异，不判合规、不认定责任。
 
-最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.1`（2026-12-12）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.3`（2026-12-16）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#兼容性)
 [![npm](https://img.shields.io/npm/v/dsh-gongwen-word-check?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-gongwen-word-check)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-gongwen-word-check/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-gongwen-word-check/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#兼容性)
@@ -48,7 +48,7 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 它核对的是**台账里登记的文字，不是公文正本的版式**——字体、字号、页边距与印章位置只能就公文本身判断。
 
 - **给谁用**：文秘、公文起草人、办公室核稿人；不用懂命令行，在对话里把材料交给它即可。
-- **你交什么**：这项核对用到的原始材料（表格、清单或文书）；不改原件。Excel 可先转成 JSON/YAML，对话里也能代转。
+- **你交什么**：这项核对用到的原始材料（表格、清单或文书）；不改原件。Excel/Word 可先转成 JSON、YAML、CSV 或 TSV；CSV/TSV 可直接交给工具，对话里也能代转。
 - **它交什么**：一份「哪一行、哪一栏、差什么、怎么补」的清单；没能执行的检查逐条列入 `skipped` 并写明原因。
 
 <picture>
@@ -116,14 +116,16 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 
 ## 核心能力
 
-`dsh-gongwen-word-check` 注册 `gongwen_word_check` 工具：读入一份公文台账（JSON 或 YAML），套用版本化规则包，返回一份报告。
+`dsh-gongwen-word-check` 注册 `gongwen_word_check` 工具：读入一份或多份公文台账（JSON、YAML、CSV 或 TSV；`file`、`files` 或 `material`），套用版本化规则包，返回一份报告。
 
 - **七条规则一包带走** —— 规则包是数据不是代码（`rules/gongwen-word-check.yaml`）；换掉规则包即换掉整套检查，不动一行 TypeScript。
-- **只读材料** —— 接受 JSON 或 YAML，原件永不修改；纯 ESM，无网络请求、不调用模型。
-- **引文不造假** —— 每条规则带 `document` / `number` / `clause` / `excerpt` / `kind` / `source`；`excerpt` 必须是逐字引文，本次未取得原文的规则在 `excerpt` 里如实写明并标为 `derived-from-principle`。
+- **只读材料** —— 接受 JSON、YAML、CSV 或 TSV（`file`、`files` 或 `material`），原件永不修改；纯 ESM，无网络请求、不调用模型。
+- **引文不造假** —— 每条规则带 `document` / `number` / `clause` / `excerpt` / `kind` / `source`；`excerpt` 必须是逐字引文（没有可引用条文时如实写明，如 GW-007）。GB/T 规则的原文已取得并引用，但核对对象是台账而非正本，故仍标为 `derived-from-principle`。
 - **严重级跟着证据走** —— `derived-from-principle` 最高 `warn`，本机构配置（`institutional-configuration`）最高 `info`，并有测试断言。
 - **空清单 ≠ 没问题** —— 每条没能执行的检查都进 `skipped` 并写明原因；必填清单未配置的规则自我报告 `skipped`，绝不静默通过。
 - **措辞不作裁决** —— 报告只列差异，不判定合规、责任或正确性；措辞守卫（wording guard）强制执行，报告永远附带免责声明。
+- **结构化结果** —— 工具返回结构化的 `issues` / `skipped` / `clean` / `execution`，可按需生成 SARIF；Markdown 报告由 `output.render` 生成。
+- **0.3.0 接入面** —— 自带专用 Web 工具卡；在提供 skills/commands 的 profile 中还会注册 `gongwen-word-check` 技能与 `/gongwen` 命令，不提供时工具照常可用。
 
 | 规则 | 核对内容 | 严重级 | 依据类别 |
 |---|---|---|---|
@@ -132,7 +134,7 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 | `GW-003` | `文种` 取自本机关配置的取值清单（出厂未配置） | info | local |
 | `GW-004` | `主送机关` 已填写 | warn | principle |
 | `GW-005` | `标题` 未超过配置的长度上限 | warn | principle |
-| `GW-006` | `发文字号` 在台账内唯一 | warn | principle |
+| `GW-006` | `发文字号` 在台账内唯一（传入 `files` 时跨文件） | warn | principle |
 | `GW-007` | `标题` 不残留未替换的模板占位符 | warn | principle |
 
 ### 示例
@@ -164,16 +166,16 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 
 *Observed from `dsh-gongwen-word-check/tests/fixtures/GW-002/GW-002-unsafe.json`; `dsh-gongwen-word-check/tests/fixtures/GW-002/cases.json` expects GW-002 count 1; run via `dsh-gongwen-word-check/lib/index.mjs` against `dsh-gongwen-word-check/rules/gongwen-word-check.yaml`*
 
-本插件对自己 `GW-002` 测试夹具的真实输出，不是示意图。规则库不伪造引文，因此每条发现都会同时写明所引条款，以及该条款原文本次是否取得。
+本插件对自己 `GW-002` 测试夹具的真实输出，不是示意图。规则库不伪造引文，因此每条发现都会同时写明所引条款与逐字摘录（没有可引用条文时会如实说明）。
 
 | 你会问 | 它怎么答 |
 |---|---|
 | 发文字号写成了 `某政发[2026]15号`，用的是方括号。 | `GW-001` 会报出该行：本条配置的 pattern 要求年份用六角括号〔〕括入，应写成 `某政发〔2026〕15号`。本条**只核对发文字号的形式**——机关代字由各机关自行规定，它不判断代字是否正确，也不判断序号是否连续或是否重号。 |
-| 成文日期按公文的习惯写成了汉字：二〇二六年三月十五日。 | `GW-002` 会报「无法解析」。它识别 `2026-03-15` 与 `2026-03-15 09:30` 两种写法，汉字日期需先统一为这两种写法，或停用本条。本条也**不核对成文日期与签发日期的关系**，那属于发文流程的内部一致性。 |
+| 成文日期按公文的习惯写成了汉字：二〇二六年三月十五日。 | `GW-002` 会报「无法解析」。它识别 `2026-03-15`、`2026-03-15 09:30` 与标准写法 `2026年3月15日`；汉字数字日期（二〇二六年三月十五日）会被如实报为无法解析，需先统一写法或停用本条。本条也**不核对成文日期与签发日期的关系**，那属于发文流程的内部一致性。 |
 | 本机关没有配置文种清单，`GW-003` 会静默通过吗？ | 不会。`GW-003` 不内置任何清单，`values` 为空时它出现在报告的 `skipped` 中，而不是静默通过。《党政机关公文处理工作条例》列举了十五种主要文种，但本规则库**不硬编码**该清单——哪些文种可用取决于本机关口径。本条也不判断某份公文应当使用哪一种文种。 |
 | 某行的主送机关栏是空的。 | `GW-004` 会报出该行：缺这一栏就无法确认这份公文发给了谁。它只核对是否填写，**不判断主送范围是否恰当**——主送谁、抄送谁属于拟稿与核稿的判断。 |
-| 我们的标题比较长，这个长度上限是从哪儿来的？ | `GW-005` 在 `标题` 超过配置的 60 字时报出。**这个数字是本规则库的出厂配置，不是标准数值**：GB/T 9704-2012 对标题的量化要求只有「2 号小标宋体字」，未规定字数上限。本机关若习惯更长的标题，请调大 `maxLength` 或停用本条。本条只做字数核对，**不判断标题的文字表述是否规范**。 |
-| 两行填了同一个发文字号。 | `GW-006` 会报出重复的文号；比较时忽略空白字符，命中通常意味着重号或抄错，需人工确认。它**不判断哪一份才应当使用该文号**。 |
+| 我们的标题比较长，这个长度上限是从哪儿来的？ | `GW-005` 在 `标题` 超过配置的 60 字时报出。**这个数字是本规则库的出厂配置，不是标准数值**：GB/T 9704-2012 对标题的量化要求只有「2 号小标宋体字」，未规定字数上限。本机关若习惯更长的标题，请在 Config `maxTitleLength` 调大上限（或改规则包 `maxLength`），或停用本条。本条只做字数核对，**不判断标题的文字表述是否规范**。 |
+| 两行填了同一个发文字号。 | `GW-006` 会报出重复的文号；比较时忽略空白字符，命中通常意味着重号或抄错，需人工确认。传入 `files` 时同一文号跨文件出现也会被报出；它**不判断哪一份才应当使用该文号**。 |
 
 - **报告附带解析提示** —— 工具输出还包含 `warnings` 字段（ReportView 与 `reportJson` 均带），汇集材料读取阶段的非致命提示（未知列名、无法解析的时间戳、缺字段等）；没有提示时是空数组。
 
@@ -201,7 +203,7 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 > 7.3.5.4「月、日不编虚位」；`GW-004` 对应 7.3.2。**该标准是推荐性国家标准**（标准号带 `/T`），
 > 第 1 章明确「其他机关和单位的公文可以参照执行」。
 >
-> **但各规则的 `excerpt` 仍写着「本次未取得」，每条规则也仍然是 `warn` 或 `info`。** 原因不是没读到条文，
+> **各规则现在在 `excerpt` 中引用已核对的原文，`kind` 仍为 `derived-from-principle`。** 原因不是没读到条文，
 > 而是**对象不同**：条文规定的是公文正本的版式与要素编排，本插件核对的是*台账里登记的文字*；
 > 把空栏标成对 7.3.2 的 `direct` 引用，就是把台账缺陷说成版式违规。规则库头部与每条规则的 `note`
 > 都写明了这一点，`rules/evidence/clause-verification-gbt9704.md` 第五节记录了逐条理由。
@@ -241,6 +243,10 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 | `rulesFile` | string | `rules/gongwen-word-check.yaml` | 规则库文件路径，相对插件包根目录 |
 | `disabledRules` | string[] | `[]` | 要停用的规则 id 列表；每条都会出现在 `skipped` 中 |
 | `onlyRules` | string[] | `[]` | 只执行这些规则 id；留空表示执行全部规则 |
+| `docKinds` | string[] | `[]` | 本机关允许的文种；留空沿规则包取值（出厂为空） |
+| `maxTitleLength` | number | `0` | 标题长度上限；0 表示沿规则包取值（出厂 60） |
+| `placeholderTerms` | string[] | `[]` | 模板占位符词表；留空沿规则包取值 |
+| `maxMaterialBytes` | number | `20971520` | 单份材料读取上限（字节） |
 | `skipNotes` | string | `""` | 附加到每条 `skipped` 说明后的备注 |
 | `timeoutMs` | number | `120000` | 工具协作式超时预算（毫秒） |
 
@@ -265,7 +271,7 @@ profile patch 覆盖示例：
 
 ## 材料格式
 
-工具接受 JSON 或 YAML：
+工具接受 JSON、YAML、CSV 或 TSV（`file`、`files` 或 `material` 三选一）；多文件会逐文件检查并对 `unique` 规则做跨文件比对：
 
 ```yaml
 issuer: 某某机关
@@ -276,11 +282,11 @@ rows:
       抄送机关: 某某办公室, 密级: 公开, 紧急程度: 平件 }
 ```
 
-列名匹配忽略大小写，并忽略空格、下划线与连字符；台账自己的列名会被保留，因此发现里写明的列就是它实际读到的列。日期可写 `2026-03-10` 或 `2026-03-10 09:30`——汉字日期会被如实报为无法解析。字段在读取层是可选的，由检查引擎校验，因此部分导出的材料会产生「缺项」类差异，而不是让程序崩溃。
+列名匹配忽略大小写，并忽略空格、下划线与连字符；台账自己的列名会被保留，因此发现里写明的列就是它实际读到的列。日期可写 `2026-03-10`、`2026-03-10 09:30` 或标准写法 `2026年3月10日`；汉字数字日期会被如实报为无法解析。CSV/TSV 第一行为表头；未识别的列名会进入 `warnings`。字段在读取层是可选的，由检查引擎校验，因此部分导出的材料会产生「缺项」类差异，而不是让程序崩溃。
 
 ## 规则来源
 
-规则数据在 `rules/gongwen-word-check.yaml`，与代码分离：每条规则都带文件名、文号、按原文自身编号体系的条款号、逐字摘录与来源地址。规则包头部完整写明本次引文缺口，每条规则的 `note` 复述与该条相关的部分。加载期守卫通常强制「摘录必须是不少于八个字符的真实引文」，但它分不清引文与描述——因此本规则包依靠头部声明、逐条 `note`，以及一条断言所有 `excerpt` 都承认缺口的测试来兜底。夸大依据的规则库会在加载期失败，而不会产出一份看起来很有底气的报告。核验中确认的边界与「刻意没有作出的结论」随包收录在 `rules/evidence/` 目录。
+规则数据在 `rules/gongwen-word-check.yaml`，与代码分离：每条规则都带文件名、文号、按原文自身编号体系的条款号、逐字摘录与来源地址；没有可引用条文时 `excerpt` 如实说明（如 `GW-007`）。规则包头部说明引文状态，每条规则的 `note` 解释依据与适用对象。加载期守卫要求逐字摘录非空且足够长，并校验严重级封顶；核验中确认的边界与「刻意没有作出的结论」随包收录在 `rules/evidence/` 目录。
 
 ## FAQ
 
@@ -308,34 +314,33 @@ rows:
 <details>
 <summary>汉字日期、方括号文号一定要改吗？</summary>
 
-不一定，但这些写法会被如实报出：`GW-001` 的模式要求年份用六角括号〔〕，`某政发[2026]15号` 会被报；`GW-002` 只识别 `2026-03-15` 与 `2026-03-15 09:30` 两种写法，`二〇二六年三月十日` 会报「无法解析」。本机关若沿用公文习惯的写法，就把 `pattern` 调宽或停用该条——插件不替本机关规定写法。
+不一定，但这些写法会被如实报出：`GW-001` 的模式要求年份用六角括号〔〕，`某政发[2026]15号` 会被报；`GW-002` 识别 `2026-03-15`、`2026-03-15 09:30` 与 `2026年3月15日`，`二〇二六年三月十日` 会报「无法解析」。本机关若沿用公文习惯的写法，就把 `pattern` 调宽或停用该条——插件不替本机关规定写法。
 
 </details>
 
 <details>
 <summary>台账是 Excel 导出的，能直接用吗？</summary>
 
-可以，先转成 JSON 或 YAML；平台支持时在对话里就能代为转换。工具只读材料，永不修改原件；字段在读取层是可选的，由检查引擎校验，因此部分导出的材料会产生缺项类差异，而不是让程序崩溃。
+可以，先转成 JSON、YAML、CSV 或 TSV；CSV/TSV 可直接使用，平台支持时在对话里也能代为转换。工具只读材料，永不修改原件；字段在读取层是可选的，由检查引擎校验，因此部分导出的材料会产生缺项类差异，而不是让程序崩溃。
 
 </details>
 
 <details>
 <summary>一整年的台账一起查，性能吃得消吗？</summary>
 
-工具在 `native` 与 `ptc` 两种模式都能跑；批量核对（一整年台账或整个目录）建议 `ptc`，schema 成本只付一次。检查本身是纯本地的列匹配与日期算术，无网络请求、不调用模型；`timeoutMs`（默认 120 秒）是协作式超时预算。
+工具在 `native` 与 `ptc` 两种模式都能跑；一次传入 `files` 可核多个台账（逐文件检查，并对 `unique` 规则跨文件比对），更大批量仍建议 `ptc`，schema 成本只付一次。检查本身是纯本地的列匹配与日期算术，无网络请求、不调用模型；`timeoutMs`（默认 120 秒）是协作式超时预算。
 
 </details>
 
 ## 排障
 
 - **`GW-001` 对我认为正确的文号报错。** 模式要求年份用**六角括号〔〕**；写成 `[]`、`（）` 或用连字符连接都会失败。按本机关的行文习惯调整 `pattern`。
-- **`GW-002` 对汉字日期报错。** 读取器接受 `2026-03-10`；`二〇二六年三月十日` 会被如实报为无法解析，以便你决定是否统一导出格式。
-- **`GW-003` 从不执行。** 它的取值清单出厂为空。哪些名称算本机关的公文种类，属于本机关口径，插件不猜。
-- **`GW-005` 对一页排得下的标题报错。** 上限默认 60 字，是本机构约定而非标准数值；调大它，或停用该条。
-- **`GW-007` 对含「某」的标题不报错。** 这是刻意的；若本机关模板确实以「某」占位，把它加进 `terms`。
+- **`GW-002` 对汉字数字日期报错。** 读取器接受 `2026-03-10` 与 `2026年3月10日`；`二〇二六年三月十日` 会被如实报为无法解析，以便你决定是否统一导出格式。
+- **`GW-003` 不自动执行。** 它的取值清单出厂为空；在 Config `docKinds` 或规则包 `values` 配置后执行。哪些名称算本机关的公文种类，属于本机关口径，插件不猜。
+- **`GW-005` 对一页排得下的标题报错。** 上限默认 60 字，是本机构约定而非标准数值；可在 Config `maxTitleLength` 调大它，或停用该条。
+- **`GW-007` 对含「某」的标题不报错。** 这是刻意的；若本机关模板确实以「某」占位，把它加进 Config `placeholderTerms`（或规则包 `terms`）。
 - **插件装上了但工具不出现。** 确认 `main` 解析到 `lib/index.mjs`，且 `pnpm run build` 已产出该文件；`main` 写错会让加载器静默跳过该条目。
-- **`dsh plugin add` 以不兼容为由拒绝安装。** peer 范围覆盖 `0.1.x` 与 `0.2.x`；若运行时在其之外，可显式豁免：`dsh plugin --profile <name> allow-version dsh-gongwen-word-check@0.1.0 --dsh-version <runtime> --accept-risk`
-- **`check` 把 `manifest-peers` 报为失败。** 静态检查器比对的是一份早于 0.2 世代的硬编码 peer 范围；安装期的 peer 校验以运行时为准，声明的范围才是正确的。这是 `dsh-plugin-dev` 的已知上游问题。
+- **`dsh plugin add` 以不兼容为由拒绝安装。** `engines.dsh` 覆盖 `>=0.2.1-0 <0.4.0-0`；若运行时在其之外，请按宿主版本调整声明或申请显式豁免。
 - **时间看起来偏移。** 全部计算都是对输入字符串做墙上时钟运算，不做时区换算。
 
 ## 它不做什么
@@ -343,19 +348,22 @@ rows:
 - **不下定性结论。** 它只列出材料内部能逐条指认的差异与所引依据，不判合规、不认定责任、不替代审核人。它不判定某份公文是否合规或格式是否规范，也不判断文种选择、主送范围与标题表述是否恰当。结论交给公文审核与核稿人员。
 - **不联网、不调用模型、不上传材料。** 核对全部在本机完成（纯 ESM，无网络请求、无遥测），材料不离开本机。
 - **不修改原始材料。** 工具只读你交出的文本；原件自始至终不被写入、移动或覆盖。
-- **规则只覆盖规则包里声明的条款。** 本包实现 GW-001 至 GW-007 共 7 条规则；规则未覆盖的事项不予判断，没命中不等于没有差异，未能执行的检查逐条写入 `skipped` 并写明原因。只核对台账登记的文字；版式（字体、字号、页边距、印章位置）不在核对范围，汉字日期会被如实报为无法解析。
-- **输入只认 JSON/YAML。** 不解析 Excel、Word、PDF 或扫描件，也不做 OCR；Excel 需先转成 JSON/YAML。无法解析的输入会如实报错，不会被猜测补齐。
+- **规则只覆盖规则包里声明的条款。** 本包实现 GW-001 至 GW-007 共 7 条规则；规则未覆盖的事项不予判断，没命中不等于没有差异，未能执行的检查逐条写入 `skipped` 并写明原因。只核对台账登记的文字；版式（字体、字号、页边距、印章位置）不在核对范围，汉字数字日期会被如实报为无法解析。
+- **输入只认 JSON/YAML/CSV/TSV。** 不解析 Excel、Word、PDF 或扫描件，也不做 OCR；Excel/Word 需先转成这四种格式之一。无法解析的输入会如实报错，不会被猜测补齐。
+- **只读本地工作区。** 不读取 SSH/远程执行主机中的材料；这类会话会明确报错，不会误读本机路径。
 - **不承诺替代专业判断。** `issues` 为空不代表材料没有问题；请把 `issues` 与 `skipped` 一起读完，再结合公文审核与核稿人员的判断。
 
 ## 兼容性
 
 | 项目 | 状态 |
 |---|---|
-| Harness | 对等版本范围 `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` —— 已实测同时接受 `0.2.0-rc.2` 与 `0.2.1-rc.2`。已声明 `engines.dsh`：0.2.1 起由宿主单独裁决，范围为 `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` |
+| Harness | `engines.dsh` 为 `>=0.2.1-0 <0.4.0-0`，宿主自 0.2.1 起单独据此裁决；已在 DSH 0.3.0-rc.3 上复核。`@deepseek-ai/dsh-tools` 与 `@deepseek-ai/dsh-error` 的 peer 同为 `>=0.2.1-0 <0.4.0-0`。 |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | 平台 | 全平台（纯 ESM；无原生代码、无联网、不调用模型） |
 | 工具模式 | `native` / `ptc` 均可；核对一整年台账时建议 `ptc`，schema 成本只付一次 |
 | 标准适用性 | GB/T 9704-2012 是**推荐性**国家标准（标准号带 `/T`）；其第 1 章明确「其他机关和单位的公文可以参照执行」，企业、事业单位的公文属参照范围，不是强制对象 |
+
+完整声明范围与本次核验/未核验项见 [兼容性记录](docs/compatibility.md)。
 
 ## 生态与质量
 
@@ -372,12 +380,12 @@ rows:
 pnpm install                                        # node ^22.19 || >=24
 pnpm run typecheck                                  # tsc --noEmit
 pnpm test                                           # vitest：共享表格插件套件 + 成对夹具
+pnpm run check:client                              # client.js 语法检查
 pnpm run build                                      # tsdown -> lib/index.mjs + lib/index.d.mts
 pnpm run verify:self-contained                      # 依赖 spec 均来自 registry
 pnpm run check:lockfile                             # lockfile 漂移检查
 pnpm run check:readmes                              # 五语 README 一致性
 pnpm run check:citations                            # 规则包引文基线
-node ../scripts/sync-shared.mjs dsh-gongwen-word-check   # 从 ../_shared 刷新 src/shared
 pnpm pack                                           # 发布 tarball
 ```
 

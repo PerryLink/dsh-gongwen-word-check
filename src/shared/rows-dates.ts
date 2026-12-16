@@ -45,7 +45,7 @@ export function dateCheck(ctx: CheckContext): void {
       ctx.add(
         locatorOf(row.row, field),
         `第 ${row.row} 行「${field}」的值「${raw}」无法解析为日期`,
-        `「${field}」应为 2026-03-15 或 2026-03-15 09:30 这样的可解析日期`,
+        `「${field}」应为 2026-03-15、2026-03-15 09:30 或 2026年3月15日这样的可解析日期`,
         '核对日期写法；本条不会因为无法解析而跳过该行',
       )
       continue
@@ -115,7 +115,7 @@ export function noFutureDate(ctx: CheckContext): void {
         locatorOf(row.row, field),
         `第 ${row.row} 行「${field}」为「${raw}」，无法解析为日期`,
         `「${field}」应为 ${today} 之前的可解析日期`,
-        '核对日期写法；本条识别 2026-03-15 与 2026-03-15 09:30 两种形式',
+        '核对日期写法；本条识别 2026-03-15、2026-03-15 09:30 与 2026年3月15日等形式',
       )
       continue
     }

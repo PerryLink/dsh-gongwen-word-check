@@ -2,22 +2,22 @@
 
 <img src="https://raw.githubusercontent.com/PerryLink/dsh-gongwen-word-check/main/docs/assets/dsh-gongwen-word-check-tool-card-2026-12-13.png" width="100%" alt="Tarjeta real del resultado de la herramienta dsh-gongwen-word-check: la llamada gongwen_word_check expandida en la interfaz web de DeepSeek Harness, con sus argumentos de entrada y el informe de salida">
 
-<sub>Captura real (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): representación de la interfaz web del resultado de <code>gongwen_word_check</code> — la ruta del registro de documentos como entrada y el informe Markdown real de la herramienta como salida. La sesión es un fixture construido a partir de la salida real y cargado por el host, no un mockup.</sub>
+<sub>Captura real (2026-12-13, DSH <code>dsh-v0.3.0-rc.1</code>): representación de la interfaz web del resultado de <code>gongwen_word_check</code> — la ruta del registro de documentos como entrada y el informe Markdown real de la herramienta como salida. La sesión es un fixture construido a partir de la salida real y cargado por el host, no un mockup. (Es la tarjeta genérica del host capturada en rc.1; desde 0.3.0 el complemento trae su propia tarjeta.)</sub>
 
 # dsh-gongwen-word-check
 
-Versión actual `0.2.23`.
+Versión actual `0.3.0`.
 
 **Compruebe un registro de documentos oficiales punto por punto: obtiene la lista de qué fila, qué columna y qué corregir; el veredicto queda en manos del revisor.**
 
-Complemento de verificación de datos para DeepSeek Harness: lee un registro de documentos oficiales (una fila por documento emitido), aplica el paquete de reglas versionado que trae (GW-001..GW-007) al texto que el registro anota y solo enumera las divergencias que puede señalar dentro del material — nunca un dictamen de cumplimiento, nunca una atribución de responsabilidad.
+Complemento de verificación de datos para DeepSeek Harness: lee uno o varios registros de documentos oficiales (una fila por documento emitido; JSON/YAML/CSV/TSV, mediante `file`, `files` o `material`), aplica el paquete de reglas versionado que trae (GW-001..GW-007) al texto que el registro anota y solo enumera las divergencias que puede señalar dentro del material — nunca un dictamen de cumplimiento, nunca una atribución de responsabilidad.
 
-Última verificación: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Última verificación: DeepSeek Harness `dsh-v0.3.0-rc.3` (2026-12-16).
 
 [Instalar](#instalación-en-tres-pasos) · [Configuración](#configuración) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidad)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibilidad)
 [![npm](https://img.shields.io/npm/v/dsh-gongwen-word-check?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-gongwen-word-check)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-gongwen-word-check/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-gongwen-word-check/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#compatibilidad)
@@ -55,7 +55,7 @@ columna del registro   clave     qué pregunta la comprobación
 ```
 
 - **Para quién es**: para quien redacta documentos oficiales, para la secretaría y para quien revisa en una oficina emisora; no hace falta la línea de comandos, basta con entregar el material en el chat.
-- **Qué le entrega**: el material de origen sobre el que trabaja la comprobación (una tabla, un registro o un documento); el original nunca se modifica. Excel puede convertirse antes a JSON/YAML, también en el chat si la plataforma lo permite.
+- **Qué le entrega**: el material de origen sobre el que trabaja la comprobación (una tabla, un registro o un documento); el original nunca se modifica. Excel/Word puede convertirse antes a JSON, YAML, CSV o TSV; CSV/TSV puede pasarse directamente, también en el chat si la plataforma lo permite.
 - **Qué recibe de vuelta**: una lista de «qué fila, qué columna, qué falta, cómo subsanarlo»; cada comprobación que no pudo ejecutarse aparece en `skipped` con su motivo.
 
 <picture>
@@ -127,14 +127,16 @@ Todos los complementos de PerryLink están en el mercado integrado de DSH Deskto
 
 ## Capacidades clave
 
-`dsh-gongwen-word-check` registra la herramienta `gongwen_word_check`: lee un registro de documentos (JSON o YAML), aplica un paquete de reglas versionado y devuelve un informe.
+`dsh-gongwen-word-check` registra la herramienta `gongwen_word_check`: lee uno o varios registros de documentos (JSON, YAML, CSV o TSV; `file`, `files` o `material`), aplica un paquete de reglas versionado y devuelve un informe.
 
 - **Siete reglas en un paquete de datos** — el paquete de reglas es dato, no código (`rules/gongwen-word-check.yaml`); sustituirlo cambia todo el conjunto sin tocar una línea de TypeScript.
-- **Solo lectura sobre el material** — acepta JSON o YAML y nunca modifica el original; ESM puro, sin peticiones de red, sin llamadas al modelo.
-- **Citas no inventadas** — cada regla lleva `document` / `number` / `clause` / `excerpt` / `kind` / `source`; `excerpt` debe ser una cita literal, y la regla cuyo texto no se citó literalmente lo dice en su propio `excerpt` y queda marcada `derived-from-principle`.
+- **Solo lectura sobre el material** — acepta JSON, YAML, CSV o TSV (`file`, `files` o `material`) y nunca modifica el original; ESM puro, sin peticiones de red, sin llamadas al modelo.
+- **Citas no inventadas** — cada regla lleva `document` / `number` / `clause` / `excerpt` / `kind` / `source`; `excerpt` debe ser una cita literal cuando existe una cláusula aplicable (si no la hay, lo dice, p. ej. GW-007). Las reglas de GB/T citan el texto verificado, pero siguen `derived-from-principle` porque se aplican al registro y no al documento original.
 - **La gravedad sigue a la evidencia** — `derived-from-principle` tiene tope `warn` y la configuración institucional (`institutional-configuration`) tope `info`; una prueba lo verifica.
 - **Una lista de incidencias vacía no es «no hay nada mal»** — cada comprobación que no pudo ejecutarse se informa en `skipped` con su motivo; una regla cuya lista obligatoria no está definida se declara a sí misma en `skipped` en lugar de pasar en silencio.
 - **Sin redacción que sentencie** — el informe enumera divergencias y nunca se pronuncia sobre cumplimiento, responsabilidad o corrección; un guardián de redacción lo impone y todo informe lleva su aviso.
+- **Resultado estructurado** — la herramienta devuelve `issues` / `skipped` / `clean` / `execution` estructurados y puede generar SARIF si se pide; el informe Markdown lo construye `output.render`.
+- **Superficies 0.3.0** — una tarjeta web dedicada y, cuando el perfil ofrece skills/commands, la skill `gongwen-word-check` y el comando `/gongwen`; la herramienta sigue funcionando sin ellas.
 
 | Regla | Comprobación | Gravedad | Tipo de fundamento |
 |---|---|---|---|
@@ -143,7 +145,7 @@ Todos los complementos de PerryLink están en el mercado integrado de DSH Deskto
 | `GW-003` | la clase de documento procede de su vocabulario (sin definir de fábrica) | info | local |
 | `GW-004` | hay un destinatario principal registrado | warn | principio |
 | `GW-005` | el título no supera la longitud configurada | warn | principio |
-| `GW-006` | los números de documento son únicos en el registro | warn | principio |
+| `GW-006` | los números de documento son únicos en el registro (entre archivos cuando se usa `files`) | warn | principio |
 | `GW-007` | el título no conserva marcadores de plantilla | warn | principio |
 
 ### Ejemplos
@@ -175,16 +177,16 @@ Salida:
 
 *Observed from `dsh-gongwen-word-check/tests/fixtures/GW-002/GW-002-unsafe.json`; `dsh-gongwen-word-check/tests/fixtures/GW-002/cases.json` expects GW-002 count 1; run via `dsh-gongwen-word-check/lib/index.mjs` against `dsh-gongwen-word-check/rules/gongwen-word-check.yaml`*
 
-Es la salida real del complemento sobre su propio fixture de prueba `GW-002`, no un montaje. El texto de los hallazgos se emite en chino porque el material lo está. El paquete de reglas no inventa citas, así que cada hallazgo nombra la cláusula aplicada e indica si su texto se obtuvo en esta pasada.
+Es la salida real del complemento sobre su propio fixture de prueba `GW-002`, no un montaje. El texto de los hallazgos se emite en chino porque el material lo está. El paquete de reglas no inventa citas, así que cada hallazgo nombra la cláusula aplicada y muestra el extracto literal (o dice que no hay cláusula aplicable).
 
 | Usted pregunta | Qué responde |
 |---|---|
 | El número de documento se escribió con corchetes cuadrados en lugar de 〔〕. | `GW-001` señala esa fila: el patrón con el que se configuró exige corchetes hexagonales 〔〕 alrededor del año, de modo que la forma 〔〕 es la que corresponde escribir. La regla solo comprueba la forma del número; la sigla la fija su unidad, así que no juzga si es la correcta ni si los números de orden son consecutivos o se repiten. |
-| La fecha de firma está escrita como suele llevarla el documento, con numerales chinos. | `GW-002` informa de que no puede analizar ese valor. Reconoce `2026-03-15` y `2026-03-15 09:30`; una fecha con numerales chinos debe normalizarse a una de esas dos formas, o desactivar la regla. La regla tampoco contrasta la fecha de firma con la de expedición: eso es interno al flujo de emisión. |
+| La fecha de firma está escrita como suele llevarla el documento, con numerales chinos. | `GW-002` informa de que no puede analizar ese valor. Reconoce `2026-03-15`, `2026-03-15 09:30` y la forma estándar `2026年3月15日`; una fecha con numerales chinos debe normalizarse a una de esas formas, o desactivar la regla. La regla tampoco contrasta la fecha de firma con la de expedición: eso es interno al flujo de emisión. |
 | Nunca configuramos la lista de clases de documento de nuestra unidad. ¿`GW-003` pasa en silencio? | No. `GW-003` no lleva ninguna lista incorporada, así que con `values` sin definir aparece en el apartado `skipped` del informe en lugar de pasar en silencio. La norma enumera quince clases principales, pero el paquete no las fija en el código: qué clases puede usar su unidad es decisión suya. La regla tampoco juzga qué clase debería haber empleado un documento concreto. |
 | Una fila deja en blanco la columna del destinatario principal. | `GW-004` señala esa fila, porque sin destinatario principal no hay con qué confirmar a quién se envió el documento. Comprueba que la columna esté rellenada, no que el alcance de los destinatarios sea el adecuado: a quién se dirige y a quién se copia es una decisión de redacción. |
-| Nuestro título es largo. ¿De dónde sale el límite de longitud? | `GW-005` señala un título que supera el límite configurado de 60 caracteres. Esa cifra es el valor por defecto de este paquete de reglas, no un número de la norma: la norma de formato fija un cuerpo 2-hao para el título y no da ningún límite de caracteres, así que si su unidad redacta títulos más largos, aumente `maxLength` o desactive la regla. La regla solo cuenta caracteres: no juzga la redacción del título. |
-| Dos filas llevan el mismo número de documento. | `GW-006` señala el número repetido; compara los valores ignorando los espacios y un acierto suele significar un número reutilizado o mal copiado que una persona debe confirmar. No decide cuál de los dos documentos debería llevar ese número. |
+| Nuestro título es largo. ¿De dónde sale el límite de longitud? | `GW-005` señala un título que supera el límite configurado de 60 caracteres. Esa cifra es el valor por defecto de este paquete de reglas, no un número de la norma: la norma de formato fija un cuerpo 2-hao para el título y no da ningún límite de caracteres, así que si su unidad redacta títulos más largos, aumente `maxTitleLength` en Config (o `maxLength` en el paquete de reglas) o desactive la regla. La regla solo cuenta caracteres: no juzga la redacción del título. |
+| Dos filas llevan el mismo número de documento. | `GW-006` señala el número repetido; compara los valores ignorando los espacios y un acierto suele significar un número reutilizado o mal copiado que una persona debe confirmar. Cuando se usa `files`, el mismo número en varios archivos también se señala; no decide cuál de los documentos debería llevar ese número. |
 
 - **Los informes incluyen avisos de lectura** — la salida de la herramienta también trae un campo `warnings` (en la vista y en `reportJson`) con avisos no fatales al leer el material (columnas desconocidas, fechas y horas ilegibles, campos ausentes, etc.); es un arreglo vacío si no hay ninguno.
 
@@ -214,13 +216,7 @@ Es la salida real del complemento sobre su propio fixture de prueba `GW-002`, no
 > (su número lleva `/T`) y su capítulo 1 declara que los documentos de otros órganos y unidades «pueden
 > aplicarse por referencia».
 >
-> **Sin embargo, el `excerpt` de cada regla sigue diciendo que el texto no se obtuvo en esta pasada, y cada
-> regla sigue siendo `warn` o `info`.** El motivo no es que falte el texto, sino que **los objetos difieren**:
-> las cláusulas regulan la maquetación del documento mismo, mientras que este complemento comprueba *el texto
-> que anota un registro*. Calificar una columna vacía de incumplimiento `direct` de 7.3.2 sería disfrazar una
-> carencia del registro de una infracción de maquetación. La cabecera del paquete y el `note` de cada regla lo
-> dicen, y la sección 5 de `rules/evidence/clause-verification-gbt9704.md` registra el razonamiento regla por
-> regla.
+> **Ahora cada regla cita en `excerpt` el texto ya verificado, y `kind` sigue siendo `derived-from-principle`.** El motivo no es que falte el texto, sino que **los objetos difieren**: las cláusulas regulan la maquetación del documento mismo, mientras que este complemento comprueba *el texto que anota un registro*. Calificar una columna vacía de incumplimiento `direct` de 7.3.2 sería disfrazar una carencia del registro de una infracción de maquetación. La cabecera del paquete y el `note` de cada regla lo dicen, y la sección 5 de `rules/evidence/clause-verification-gbt9704.md` registra el razonamiento regla por regla.
 >
 > Dos umbrales son locales y el paquete lo dice. El techo de longitud del título (`GW-005`, 60 caracteres) es
 > **el valor por defecto de este paquete de reglas, no una cifra de la norma**: 7.3.1 solo fija un cuerpo 2-hao
@@ -260,6 +256,10 @@ Todos los parámetros ajustables son campos Schemastery `Config` de `src/config.
 | `rulesFile` | string | `rules/gongwen-word-check.yaml` | Ruta del paquete de reglas, relativa a la raíz del paquete |
 | `disabledRules` | string[] | `[]` | Ids de reglas que se dejan de ejecutar; cada una aparece en `skipped` |
 | `onlyRules` | string[] | `[]` | Ejecutar solo estas reglas; vacío ejecuta todas |
+| `docKinds` | string[] | `[]` | Vocabulario de clases de documento de su unidad; vacío conserva el valor del paquete (viene vacío) |
+| `maxTitleLength` | number | `0` | Límite de longitud del título; 0 conserva el valor del paquete (60 de fábrica) |
+| `placeholderTerms` | string[] | `[]` | Términos de marcador de plantilla; vacío conserva el valor del paquete |
+| `maxMaterialBytes` | number | `20971520` | Tamaño máximo de material en bytes por archivo |
 | `skipNotes` | string | `""` | Nota añadida a cada motivo de `skipped` |
 | `timeoutMs` | number | `120000` | Presupuesto de tiempo de espera cooperativo de la herramienta |
 
@@ -284,7 +284,7 @@ Ejemplo de anulación en el patch del perfil:
 
 ## Formato del material
 
-La herramienta acepta JSON o YAML:
+La herramienta acepta JSON, YAML, CSV o TSV (`file`, `files` o `material`, exactamente uno); varios archivos se comprueban por separado y las reglas `unique` se comparan entre archivos:
 
 ```yaml
 issuer: 某某机关
@@ -295,11 +295,11 @@ rows:
       抄送机关: 某某办公室, 密级: 公开, 紧急程度: 平件 }
 ```
 
-Los nombres de columna se comparan sin distinguir mayúsculas y sin tener en cuenta espacios, guiones bajos ni guiones; se conservan los nombres propios del registro, así que un hallazgo nombra la columna que realmente leyó. Las fechas pueden ser `2026-03-10` o `2026-03-10 09:30`; una fecha con numerales chinos se informa como no analizable a propósito. Los campos son opcionales en la capa de lectura y los valida el motor, de modo que una exportación parcial produce hallazgos de «falta esto» en lugar de un fallo.
+Los nombres de columna se comparan sin distinguir mayúsculas y sin tener en cuenta espacios, guiones bajos ni guiones; se conservan los nombres propios del registro, así que un hallazgo nombra la columna que realmente leyó. Las fechas pueden ser `2026-03-10`, `2026-03-10 09:30` o la forma estándar `2026年3月10日`; una fecha con numerales chinos se informa como no analizable a propósito. La primera fila de un CSV/TSV es la cabecera; las columnas no reconocidas aparecen en `warnings`. Los campos son opcionales en la capa de lectura y los valida el motor, de modo que una exportación parcial produce hallazgos de «falta esto» en lugar de un fallo.
 
 ## Fuentes de las reglas
 
-Los datos de las reglas viven en `rules/gongwen-word-check.yaml`, separados del código: cada regla lleva documento, número, cláusula en la numeración propia de la fuente, extracto literal y URL de origen. La cabecera del paquete expone por completo la laguna de citas, y el `note` de cada regla repite la parte que le concierne. El guardián de carga que normalmente exige «un extracto debe ser una cita real de al menos ocho caracteres» no distingue una cita de una descripción, así que este paquete se apoya en la cabecera, en los `note` por regla y en una prueba que afirma que cada `excerpt` reconoce la laguna. Un paquete que exagera su fundamento falla al cargar en lugar de producir un informe de apariencia sólida. Los límites confirmados en la verificación y las conclusiones deliberadamente **no** afirmadas se incluyen en el directorio `rules/evidence/`.
+Los datos de las reglas viven en `rules/gongwen-word-check.yaml`, separados del código: cada regla lleva documento, número, cláusula en la numeración propia de la fuente, extracto literal y URL de origen; cuando no hay cláusula que citar, el extracto lo dice (por ejemplo `GW-007`). La cabecera del paquete expone el estado de las citas y el `note` de cada regla explica la base y el objeto al que se aplica. El guardián de carga exige que el extracto literal exista y sea suficientemente largo, y aplica el techo de gravedad; los límites confirmados en la verificación y las conclusiones deliberadamente **no** afirmadas se incluyen en el directorio `rules/evidence/`.
 
 ## FAQ
 
@@ -327,34 +327,33 @@ No. Cada comprobación que no pudo ejecutarse aparece en `skipped` con su motivo
 <details>
 <summary>¿Hay que reescribir las fechas con numerales chinos y los números con corchetes?</summary>
 
-No necesariamente, pero esas formas se informan con honestidad: el patrón de `GW-001` exige el año entre corchetes hexagonales 〔〕, así que un número con corchetes cuadrados se señala; `GW-002` solo lee `2026-03-15` y `2026-03-15 09:30`, así que una fecha con numerales chinos se informa como no analizable. Si su unidad mantiene las formas convencionales, amplíe `pattern` o desactive la regla: el complemento no dicta el estilo de su casa.
+No necesariamente, pero esas formas se informan con honestidad: el patrón de `GW-001` exige el año entre corchetes hexagonales 〔〕, así que un número con corchetes cuadrados se señala; `GW-002` lee `2026-03-15`, `2026-03-15 09:30` y `2026年3月15日`, así que una fecha con numerales chinos se informa como no analizable. Si su unidad mantiene las formas convencionales, amplíe `pattern` o desactive la regla: el complemento no dicta el estilo de su casa.
 
 </details>
 
 <details>
 <summary>Nuestro registro es una exportación de Excel. ¿Podemos usarlo directamente?</summary>
 
-Sí: conviértalo antes a JSON o YAML; en el chat la plataforma puede hacer la conversión si lo permite. La herramienta solo lee el material y nunca modifica el original. Los campos son opcionales en la capa de lectura y los valida el motor, de modo que una exportación parcial produce hallazgos de «falta esto» en lugar de un fallo.
+Sí: conviértalo antes a JSON, YAML, CSV o TSV; CSV/TSV puede pasarse directamente, y en el chat la plataforma puede hacer la conversión si lo permite. La herramienta solo lee el material y nunca modifica el original. Los campos son opcionales en la capa de lectura y los valida el motor, de modo que una exportación parcial produce hallazgos de «falta esto» en lugar de un fallo.
 
 </details>
 
 <details>
 <summary>¿Aguantará un año entero de documentos de una vez?</summary>
 
-La herramienta funciona en los modos `native` y `ptc`; para trabajo por lotes (un año de registros o un directorio entero) use `ptc`, donde el coste del esquema se paga una sola vez. Las comprobaciones son coincidencia de columnas y aritmética de fechas en local: sin peticiones de red, sin llamadas al modelo; `timeoutMs` (120 s por defecto) es el presupuesto cooperativo de tiempo de espera.
+La herramienta funciona en los modos `native` y `ptc`; pase varios archivos con `files` (cada uno se comprueba y las reglas `unique` se comparan entre archivos) y use `ptc` para lotes mayores, donde el coste del esquema se paga una sola vez. Las comprobaciones son coincidencia de columnas y aritmética de fechas en local: sin peticiones de red, sin llamadas al modelo; `timeoutMs` (120 s por defecto) es el presupuesto cooperativo de tiempo de espera.
 
 </details>
 
 ## Solución de problemas
 
 - **`GW-001` salta con un número que considero correcto.** El patrón exige el año entre **corchetes hexagonales 〔〕**; un número escrito con `[]`, `（）` o un guion falla. Ajuste `pattern` al estilo de su casa.
-- **`GW-002` salta con una fecha en numerales chinos.** El lector acepta `2026-03-10`; una fecha escrita con numerales chinos se informa como no analizable a propósito para que usted decida si normaliza la exportación.
-- **`GW-003` nunca se ejecuta.** Su vocabulario se entrega vacío. Qué nombres cuentan como clases es decisión de su institución y el complemento no adivina.
-- **`GW-005` salta con un título que cabe en la página.** El techo es de 60 caracteres por defecto y es una convención local. Súbalo o desactive la regla.
-- **`GW-007` no salta con un título que contiene el carácter de «cierto».** Es deliberado; añada el carácter a `terms` si sus plantillas realmente lo usan como marcador.
+- **`GW-002` salta con una fecha en numerales chinos.** El lector acepta `2026-03-10` y `2026年3月10日`; una fecha escrita con numerales chinos se informa como no analizable a propósito para que usted decida si normaliza la exportación.
+- **`GW-003` no se ejecuta de fábrica.** Su vocabulario se entrega vacío; configure `docKinds` en Config (o `values` en el paquete de reglas). Qué nombres cuentan como clases es decisión de su institución y el complemento no adivina.
+- **`GW-005` salta con un título que cabe en la página.** El techo es de 60 caracteres por defecto y es una convención local. Súbalo con `maxTitleLength` en Config o desactive la regla.
+- **`GW-007` no salta con un título que contiene el carácter de «cierto».** Es deliberado; añada el carácter a `placeholderTerms` en Config (o `terms` en el paquete) si sus plantillas realmente lo usan como marcador.
 - **El complemento se instala pero la herramienta no aparece nunca.** Compruebe que `main` resuelve a `lib/index.mjs` y que `pnpm run build` lo generó; un `main` equivocado hace que el cargador omita la entrada en silencio.
-- **`dsh plugin add` rechaza el paquete como incompatible.** El rango de peers cubre `0.1.x` y `0.2.x`; si su runtime queda fuera, conceda una exención explícita: `dsh plugin --profile <name> allow-version dsh-gongwen-word-check@0.1.0 --dsh-version <runtime> --accept-risk`
-- **`check` informa `manifest-peers` como fallo.** El comprobador estático compara con un rango de peers fijado en el código que es anterior a la generación 0.2. El runtime aplica la compatibilidad de peers al instalar, así que el rango declarado es el correcto; es un problema conocido de `dsh-plugin-dev`.
+- **`dsh plugin add` rechaza el paquete como incompatible.** `engines.dsh` cubre `>=0.2.1-0 <0.4.0-0`; si su runtime queda fuera, ajuste la declaración para ese host o conceda una exención explícita.
 - **Las horas parecen desplazadas.** Toda la aritmética es de hora local sobre las cadenas de entrada, sin conversión de zona horaria.
 
 ## Lo que no hace
@@ -362,19 +361,22 @@ La herramienta funciona en los modos `native` y `ptc`; para trabajo por lotes (u
 - **No emite juicios de hecho.** Solo enumera las divergencias que puede señalar dentro del material y la base que cita; no dicta cumplimiento, no atribuye responsabilidad ni sustituye al revisor. No decide si un documento cumple la normativa o si su formato es correcto, ni si su tipo, destinatarios o título son adecuados. La conclusión queda en manos de revisores de documentos oficiales.
 - **No se conecta a la red, no llama a ningún modelo ni sube el material.** Toda la comprobación ocurre en local (ESM puro, sin peticiones de red ni telemetría); el material no sale de su máquina.
 - **No modifica el material original.** La herramienta solo lee el texto que usted entrega; el original nunca se escribe, se mueve ni se sobrescribe.
-- **Sus reglas solo cubren las cláusulas declaradas en el paquete de reglas.** Este paquete implementa 7 reglas, GW-001–GW-007; lo que las reglas no cubren no se juzga, un resultado limpio no demuestra ausencia y cada comprobación que no pudo ejecutarse se lista en `skipped` con su motivo. Solo comprueba el texto anotado en el registro; el formato (tipografía, tamaño, márgenes, posición del sello) queda fuera de alcance y las fechas escritas en caracteres chinos se informan como no analizables.
-- **Solo acepta entradas JSON/YAML.** No analiza Excel, Word, PDF ni páginas escaneadas, y no hace OCR; convierta antes el Excel a JSON/YAML. Lo que no puede analizar lo informa como tal, nunca lo adivina.
+- **Sus reglas solo cubren las cláusulas declaradas en el paquete de reglas.** Este paquete implementa 7 reglas, GW-001–GW-007; lo que las reglas no cubren no se juzga, un resultado limpio no demuestra ausencia y cada comprobación que no pudo ejecutarse se lista en `skipped` con su motivo. Solo comprueba el texto anotado en el registro; el formato (tipografía, tamaño, márgenes, posición del sello) queda fuera de alcance y las fechas escritas en numerales chinos se informan como no analizables.
+- **Solo acepta entradas JSON/YAML/CSV/TSV.** No analiza Excel, Word, PDF ni páginas escaneadas, y no hace OCR; convierta antes Excel/Word a uno de esos formatos. Lo que no puede analizar lo informa como tal, nunca lo adivina.
+- **Solo lee un espacio de trabajo local.** El material en SSH o en un host de ejecución remoto se rechaza con un error explícito en lugar de leerse en la máquina equivocada.
 - **No promete sustituir el juicio profesional.** Una lista `issues` vacía no equivale a aprobado; lea `issues` junto con `skipped` y aplique el juicio de revisores de documentos oficiales.
 
 ## Compatibilidad
 
 | Superficie | Estado |
 |---|---|
-| Harness | Rango de peers `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` — verificado para aceptar tanto `0.2.0-rc.2` como `0.2.1-rc.2`. `engines.dsh` se declara como `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` y el host lo aplica desde 0.2.1 |
+| Harness | `engines.dsh` es `>=0.2.1-0 <0.4.0-0`, aplicado por el host por sí solo desde 0.2.1; verificado en DSH 0.3.0-rc.3. Los peers `@deepseek-ai/dsh-tools` y `@deepseek-ai/dsh-error` usan la misma franja. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Plataformas | Todas (ESM puro; sin código nativo, sin red, sin llamada al modelo) |
 | Modo de herramienta | Funciona en `native` y `ptc`; para el registro de un año entero use `ptc` |
 | Aplicabilidad de la norma | GB/T 9704-2012 es una norma nacional **recomendada** (su número lleva `/T`); el capítulo 1 declara que los documentos de otros órganos y unidades «pueden aplicarse por referencia», así que los documentos de empresas e instituciones quedan bajo referencia, no bajo obligación |
+
+Rangos declarados completos y el alcance verificado/no verificado de esta pasada: [registro de compatibilidad](docs/compatibility.md).
 
 ## Ecosistema y calidad
 
@@ -391,12 +393,12 @@ La herramienta funciona en los modos `native` y `ptc`; para trabajo por lotes (u
 pnpm install                                        # node ^22.19 || >=24
 pnpm run typecheck                                  # tsc --noEmit
 pnpm test                                           # vitest: suite compartida de tablas + fixtures emparejados
+pnpm run check:client                              # comprobación de sintaxis del cliente
 pnpm run build                                      # tsdown -> lib/index.mjs + lib/index.d.mts
 pnpm run verify:self-contained                      # las dependencias resuelven desde el registry
 pnpm run check:lockfile                             # comprobación de deriva del lockfile
 pnpm run check:readmes                              # coherencia de los README en cinco idiomas
 pnpm run check:citations                            # línea base de citas del paquete de reglas
-node ../scripts/sync-shared.mjs dsh-gongwen-word-check   # refrescar src/shared desde ../_shared
 pnpm pack                                           # el tarball publicado
 ```
 

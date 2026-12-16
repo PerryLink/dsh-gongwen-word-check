@@ -27,6 +27,18 @@ export interface ReportView {
   reportJson: string
 }
 
+/** Structured canonical value returned by the tool. */
+export interface ToolOutput extends Omit<Report, 'warnings'> {
+  /** Number of findings in `issues`. */
+  issueCount: number
+  /** Number of rules that did not execute. */
+  skippedCount: number
+  /** Non-fatal notes collected while reading the material. */
+  warnings: string[]
+  /** Optional SARIF 2.1.0 document, requested by the caller. */
+  sarif?: string
+}
+
 function issueLines(issues: readonly Issue[]): string[] {
   const lines: string[] = []
   for (const severity of SEVERITY_ORDER) {
@@ -51,12 +63,8 @@ function issueLines(issues: readonly Issue[]): string[] {
   return lines
 }
 
-/**
- * Build the model-facing view of a report.
- * @param report - canonical report value.
- * @returns the structured view consumed by `output.render` and by tests.
- */
-export function buildView(report: Report): ReportView {
+/** Build the model-facing Markdown for a report. */
+export function renderReportMarkdown(report: Report): string {
   const warnings = report.warnings ?? []
   const lines: string[] = []
   lines.push(`# ${report.plugin} 检查结果`)
@@ -65,6 +73,13 @@ export function buildView(report: Report): ReportView {
   lines.push(`- 检查时间：${report.checkedAt}`)
   lines.push(`- 规则集版本：${report.rulesetVersion}`)
   lines.push(`- 统计：错误 ${report.summary.error} · 提示 ${report.summary.warn} · 参考 ${report.summary.info}`)
+  if (report.execution !== undefined) {
+    const execution = report.execution
+    lines.push(
+      `- 执行：已执行 ${execution.executed} / 声明 ${execution.total}；未执行 ${execution.skipped}` +
+        (execution.unsupported > 0 ? `；未实现 ${execution.unsupported}` : ''),
+    )
+  }
   lines.push('')
   lines.push('## 差异明细')
   lines.push('')
@@ -103,6 +118,7 @@ export function buildView(report: Report): ReportView {
     `# ${report.plugin} 检查结果`,
     report.rulesetVersion,
     '检查对象：|检查时间：|规则集版本：|统计：',
+    '执行：|已执行',
     '## 差异明细',
     '## 材料解析提示',
     '## 未执行的检查',
@@ -116,9 +132,21 @@ export function buildView(report: Report): ReportView {
   ].join('\n')
   const hits = findForbiddenWording(authoredText)
   if (hits.length > 0) {
-    throw new Error(`buildView: forbidden adjudicating wording in generated text: ${hits.join(', ')}`)
+    throw new Error(`renderReportMarkdown: forbidden adjudicating wording in generated text: ${hits.join(', ')}`)
   }
 
+  return lines.join('\n')
+}
+
+/**
+ * Build the legacy model-facing view of a report (Markdown + canonical JSON).
+ * Kept for the shared table-plugin test suite; the tool now returns a
+ * structured canonical value and renders Markdown from it.
+ * @param report - canonical report value.
+ * @returns the structured view consumed by `output.render` and by tests.
+ */
+export function buildView(report: Report): ReportView {
+  const warnings = report.warnings ?? []
   return {
     plugin: report.plugin,
     target: report.target,
@@ -128,7 +156,31 @@ export function buildView(report: Report): ReportView {
     issueCount: report.issues.length,
     skippedCount: report.skipped.length,
     warnings,
-    markdown: lines.join('\n'),
+    markdown: renderReportMarkdown(report),
     reportJson: canonicalJson(report),
+  }
+}
+
+/**
+ * Project a report into the tool's structured canonical value.
+ * @param report - report enriched by `runCheck`.
+ * @param sarif - optional SARIF rendering requested by the caller.
+ * @returns the canonical value declared by the tool's output schema.
+ */
+export function buildOutput(report: Report, sarif?: string): ToolOutput {
+  return {
+    plugin: report.plugin,
+    target: report.target,
+    checkedAt: report.checkedAt,
+    rulesetVersion: report.rulesetVersion,
+    summary: report.summary,
+    issueCount: report.issues.length,
+    skippedCount: report.skipped.length,
+    warnings: report.warnings ?? [],
+    ...(report.clean === undefined ? {} : { clean: report.clean }),
+    ...(report.execution === undefined ? {} : { execution: report.execution }),
+    issues: report.issues,
+    skipped: report.skipped,
+    ...(sarif === undefined ? {} : { sarif }),
   }
 }

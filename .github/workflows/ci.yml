@@ -23,11 +23,11 @@ jobs:
           version: 11.7.0
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24.22.3
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # The family-standard gates. check:readmes also holds the four translated
-      # READMEs to the English one's section count, install command and
+      # READMEs to the Chinese source's section count, install command and
       # configuration keys.
       - name: Check
         run: pnpm run check
@@ -50,7 +50,13 @@ jobs:
             package/lib/index.d.mts \
             package/package.json \
             package/cordis.patch.yml \
-            package/README.md ; do
+            package/README.md \
+            package/client.js \
+            package/skills/gongwen-word-check/SKILL.md \
+            package/docs/DETAIL.md \
+            package/docs/assets/dsh-gongwen-word-check-detail.svg \
+            package/docs/compatibility.md \
+            package/locale/zh.json ; do
             grep -qx "$need" out/list.txt || { echo "missing: $need"; exit 1; }
           done
           grep -qE '^package/rules/.*\.yaml$' out/list.txt || { echo "missing: rules/*.yaml"; exit 1; }

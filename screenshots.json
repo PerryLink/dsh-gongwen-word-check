@@ -18,6 +18,7 @@
     "kind": "tool-result-card",
     "alt": "dsh-gongwen-word-check real tool-result card: the gongwen_word_check call expanded in the DeepSeek Harness Web UI, showing its input arguments and output report",
     "caption": "Real screenshot: the DSH dsh-v0.3.0-rc.1 Web UI rendering the gongwen_word_check tool result from a fixture session built with the tool's real output (1 warn, 1 check skipped). Not a mockup.",
+    "note": "This capture shows the host's generic tool card as it appeared on rc.1. Since 0.3.0 the plugin ships its own keyed Web tool card.",
     "real": true,
     "dsh_version": "dsh-v0.3.0-rc.1",
     "captured_at": "2026-12-13T12:24:50.525Z",

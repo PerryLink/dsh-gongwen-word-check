@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Official document format check",
-    "description": "Check a document register item by item — you get a list of which row, which column, and what to fix; the verdict stays with the reviewer."
+    "description": "Check a document register item by item — JSON, YAML, CSV or TSV, one or many files — you get a list of which row, which column, and what to fix; the verdict stays with the reviewer.",
+    "detail": "docs/DETAIL.md"
   }
 }

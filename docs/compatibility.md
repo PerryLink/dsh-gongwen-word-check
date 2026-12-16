@@ -5,15 +5,28 @@ This file keeps no separate version matrix of its own.
 
 ## Host (`@deepseek-ai/dsh`) and Node
 
-- `engines.dsh`: `>=0.2.1-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0`
+- `engines.dsh`: `>=0.2.1-0 <0.4.0-0`
 - `engines.node`: `^22.19.0 || >=24.0.0`
-- `peerDependencies` for DSH packages (grouped by identical range):
-  - `>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.4.0-0 || >=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0 || >=0.3.0-0 <0.4.0-0` — `@deepseek-ai/dsh-tools`
-- Other peers (not DSH releases): `@deepseek-ai/cordis` `^4.0.2 || ~4.2.0-alpha.3`, `@deepseek-ai/schemastery` `^3.18.2 || ~3.20.0-alpha.3`
+- `peerDependencies` for DSH packages:
+  - `@deepseek-ai/dsh-tools` and `@deepseek-ai/dsh-error`: `>=0.2.1-0 <0.4.0-0`
+- Other peers (not DSH releases): `@deepseek-ai/cordis` `^4.0.2`,
+  `@deepseek-ai/schemastery` `^3.18.2`
+
+The DSH 0.3.0 line itself runs on Node `^24.22.3 || >=26.13.1`; the wider Node
+range here exists for the older host lines still admitted by `engines.dsh`.
 
 ## Client / host shape
 
-- `dsh.client`: absent → host-only plugin; no browser client bundle.
+- `dsh.client`: `platform: "web"`,
+  `inject: ["@deepseek-ai/dsh-client-locale", "@deepseek-ai/dsh-client-ui-tool"]`,
+  with the `./client` export. The browser module registers its zh/en card copy
+  through the Client locale service and a keyed `tool.call.toolview` card for
+  `gongwen_word_check`.
+- The runtime skill (`gongwen-word-check`) and `/gongwen` command are optional,
+  effect-scoped registrations through `ctx.inject`. A profile without those
+  services still loads the tool.
+- `meta.detail` points at `docs/DETAIL.md` (en) and `docs/DETAIL.zh.md` (zh);
+  each document is one local SVG feature image.
 
 ## Upgrade policy
 
@@ -23,12 +36,30 @@ This file keeps no separate version matrix of its own.
 
 ## Verification
 
-- `pnpm install`
-- `pnpm run check` — aggregate gate, declared in `package.json`.
-- `pnpm test` — `vitest run`
+Verified in this pass:
+
+- `pnpm run check` — typecheck, 54 tests, client syntax, citation baseline,
+  README sync, self-contained dependency check, lockfile drift check.
+- `pnpm run build`; `pnpm pack` file-list inspection.
+- Isolated profile install against the DSH source checkout at `0.3.0-rc.3`:
+  `dsh plugin --profile gw3 add <repo>`, `--dump-config` shows the plugin row,
+  and `--dump-config-schema` imports the module and projects its Config schema.
+  The schema command still exited 1 on an unrelated profile warning
+  (`config/skillsUrls/items`), which does not involve this plugin.
+- The client factory is exercised in Node by `tests/client-module.test.ts`;
+  the feature SVG was rendered outside the host to check light/dark contrast.
+
+Not verified in this pass:
+
+- No real model-driven tool call or `/gongwen` command run.
+- No browser rendering of the custom Web card and plugin detail page; no new
+  screenshot was captured. The README screenshot is the host's generic card
+  captured on `0.3.0-rc.1`, before the dedicated card existed.
+- No CI matrix tests every release admitted by the declared ranges.
+- No 0.2.x host run in this pass.
 
 ## Known limitations
 
-- Manifest declarations only: no DSH release was installed, upgraded or downgraded
-  and run against this plugin in this pass.
-- No CI matrix tests every release admitted by the declared ranges.
+- The capture and detail-page rendering checks remain manual/browser-dependent.
+- Remote execution hosts are refused by design; material reads are local-workspace
+  or DSH `fs` reads only.

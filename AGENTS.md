@@ -6,14 +6,23 @@ dsh-plugin-guide skill and the official plugin contract; this file records repo-
 ## Layout
 
 - `src/index.ts` — function-plugin contract (`name`/`inject`/`Config`/`apply`; no default export).
-  Registers the `gongwen_word_check_check` tool and resolves the packaged rule pack.
+  Registers the `gongwen_word_check` tool, the optional `gongwen-word-check` skill and the
+  optional `/gongwen` command.
 - `src/config.ts` — Schemastery schema. Every tunable lives here; nothing is hard-coded.
-- `src/check.ts` — the pure check core, `(input, ruleset, options) => Report`. No plugin context,
-  no I/O, no clock and no model access, so the whole rule set is unit-testable without credentials.
-- `src/parse.ts` — reader for the canonical material (JSON or YAML).
-- `src/view.ts` — the model-facing projection of a report; `output.schema` in `index.ts` mirrors it.
-- `src/shared/` — the shared kit (ruleset loader, report shape, YAML subset, calendar arithmetic,
-  wording guard, table helpers). Copied in, not imported: the package must be self-contained.
+- `src/model.ts` — table shape, JSON/YAML/CSV/TSV reader and the pure check core; no plugin
+  context, no clock and no network, so the rule set is unit-testable without credentials.
+- `src/run.ts` — shared execution path for the tool and command: rule loading, Config overrides,
+  material acquisition, parsing and report assembly.
+- `src/io.ts` — Session-relative reads through DSH `fs`/`workingDirectory` when available, with
+  a local-filesystem fallback and a byte limit.
+- `src/merge.ts` — multi-file report merge and cross-file `unique` findings.
+- `src/skill.ts`, `src/command.ts` — optional 0.3.0 surfaces registered through `ctx.inject`.
+- `src/view.ts` — structured canonical output, Markdown renderer and `presentationMeta`.
+- `client.js` — the browser half: a keyed `tool.call.toolview` card for `gongwen_word_check`.
+- `skills/gongwen-word-check/SKILL.md` — the bundled runtime skill text.
+- `src/shared/` — shared kit; the rule-pack/report core is vendored under `src/shared/engine/`
+  (the upstream lives in `dsh-check-pack/packages/engine`). Do not edit a vendored file without
+  also fixing the source engine.
 - `rules/gongwen-word-check.yaml` — the rule pack, 7 rules.
 - `rules/evidence/` — the clause-verification record for every citation the pack makes.
 - `tests/` — vitest; every rule has a paired compliant/violating fixture under `tests/fixtures/<RULE>/`.
@@ -23,9 +32,10 @@ dsh-plugin-guide skill and the official plugin contract; this file records repo-
 - **The rule pack is data, not code.** Replacing `rules/*.yaml` switches the rule set without
   touching TypeScript. The pack is validated on load, not trusted.
 - **No fabricated citations.** Every rule carries `document` / `number` / `clause` / `excerpt` /
-  `kind` / `source`, and `excerpt` must be a **verbatim** quotation. When the verbatim text could
-  not be obtained the pack says so in the excerpt and marks the rule
-  `derived-from-principle` — it never paraphrases a clause and presents it as a quotation.
+  `kind` / `source`, and `excerpt` must be a **verbatim** quotation when a clause exists. The
+  GB/T clauses are quoted; where no clause can be quoted (`GW-007`) the excerpt says so rather
+  than paraphrasing. `kind` still reflects applicability to a register, not whether text was
+  obtained.
 - **Severity follows the evidence, not the wish.** `derived-from-principle` is capped at `warn`;
   `institutional-configuration` (a threshold that comes from your institution rather than a
   national standard) is capped at `info`. A test asserts this.
@@ -40,16 +50,17 @@ dsh-plugin-guide skill and the official plugin contract; this file records repo-
 ## Build and checks
 
 ```sh
-pnpm run typecheck && pnpm test && pnpm run build && pnpm run verify:self-contained && pnpm run check:lockfile && pnpm run check:readmes && pnpm pack
+pnpm run check && pnpm run build && pnpm pack
 ```
 
 `prepublishOnly` re-runs the gate, so a release cannot ship an unbuilt or drifted tree.
 
 ## Docs
 
-Five-language READMEs (`README.md`, `README-zh.md`, `README-es.md`, `README-pt.md`,
-`README-hi.md`). The English file is the source of truth; `check:readmes` holds the other four to
-the same `## ` section count, the same install command and the same configuration keys.
+Five-language READMEs (`README.md`, `README-en.md`, `README-es.md`, `README-pt.md`,
+`README-hi.md`). `README.md` (Simplified Chinese) is the source the gate reads; `check:readmes`
+holds the other four to the same `## ` section count, the same install command and the same
+configuration keys.
 
 ## Publishing
 

@@ -2,6 +2,39 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
+### Added
+
+- DSH 0.3.0-rc.3 / Cordis 4.2.1 alignment; the tool now accepts CSV/TSV in addition to
+  JSON/YAML, and several files can be checked in one call through `files` (unique rules are
+  compared across files).
+- Structured canonical tool output (issues, skipped, clean, execution, optional SARIF);
+  model-facing Markdown is produced by `output.render`, and the result carries bounded
+  `presentationMeta` for the dedicated Web tool card.
+- Optional, effect-scoped integrations: a bundled runtime skill (`gongwen-word-check`) and a
+  human-only `/gongwen` command; neither is required for the tool to load.
+- A custom Web tool card (`dsh.client` / `./client`) with zh/en Client locale copy, and a
+  one-image plugin detail document.
+- Config-level institutional overrides: `docKinds`, `maxTitleLength`, `placeholderTerms`,
+  and a configurable `maxMaterialBytes` read limit. Institutional values no longer require
+  editing the packaged rule file.
+- Stable error codes for expected material/ruleset/host failures and validation of unknown
+  `only` rule ids.
+
+### Changed
+
+- Material reads prefer DSH's filesystem and session working directory services, falling back
+  to Node's local filesystem when the profile has no such services; remote execution hosts are
+  rejected explicitly instead of reading the wrong machine.
+- The rule pack `2026.2` quotes the verified GB/T 9704-2012 clause text in `excerpt` (the
+  rules remain `derived-from-principle` because the checked object is a register, not the
+  document itself); `GW-001` rejects a zero-padded sequence number and `GW-002` accepts the
+  standard `2026年3月5日` notation.
+- Material reader warnings now report unrecognised columns; the five-language READMEs,
+  compatibility document, AGENTS layout and troubleshooting text were refreshed for the
+  current Host/version and the new surface.
+
 ## [0.2.23] - 2026-12-15
 
 ### Fixed
@@ -147,5 +180,3 @@
 - Five-language READMEs hold the same section count and the same configuration keys.
 - Rule pack: 7 rules across GW-001..GW-007.
 - Licensed Apache-2.0.
-
-
