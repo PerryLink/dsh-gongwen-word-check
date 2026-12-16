@@ -69,11 +69,11 @@ Not verified in this pass:
 
 ## npm release status
 
-`0.3.0` is not yet live on the npm registry (latest there is `0.2.15`). The
+`0.3.1` is not yet live on the npm registry (latest there is `0.2.15`). The
 repository's long-lived npm token was rejected (the registry returned `E404`
 on publish), and the GitHub OIDC publish attempt returned `ENEEDAUTH`, so the
 package still needs either a valid publish credential or a trusted publisher
-configured for this repository. The `v0.3.0` tag, GitHub source archive and
+configured for this repository. The `v0.3.1` tag, GitHub source archive and
 `pnpm pack` tarball are available without the npm channel.
 
 ## Known limitations

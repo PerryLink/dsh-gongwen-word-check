@@ -1,6 +1,9 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.1] - 2026-12-16
+
+Final documentation and verification alignment after v0.3.0; no runtime or
+API change.
 
 ### Fixed
 
