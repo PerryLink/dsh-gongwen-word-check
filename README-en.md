@@ -6,13 +6,13 @@
 
 # dsh-gongwen-word-check
 
-Current version `0.3.1`.
+Current version `0.3.2`.
 
 **Check a document register item by item — you get a list of which row, which column, and what to fix; the verdict stays with the reviewer.**
 
 A data-only checker plugin for DeepSeek Harness: it reads one or more official-document registers (one row per issued document; JSON, YAML, CSV or TSV through `file`, `files` or `material`), applies the versioned rule pack it ships (GW-001..GW-007) to the text the register records, and lists only the differences it can point to inside the material — never a compliance verdict, never a liability finding.
 
-Last verified on DeepSeek Harness `dsh-v0.3.0-rc.3` (2026-12-16).
+Last verified on DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -70,7 +70,7 @@ register column   field key   what the check asks
    ```sh
    # git channel (latest main; equivalent to git+https://github.com/PerryLink/dsh-gongwen-word-check.git)
    dsh plugin --profile <name> add github:PerryLink/dsh-gongwen-word-check
-   # npm channel (currently 0.2.15; 0.3.1 is not published yet — use git/tarball for this version)
+   # npm channel (currently 0.2.15; 0.3.2 is not published yet — use git/tarball for this version)
    dsh plugin --profile <name> add dsh-gongwen-word-check
    # tarball channel: pnpm pack in this repo, then
    dsh plugin --profile <name> add ./dsh-gongwen-word-check-<version>.tgz
@@ -117,7 +117,7 @@ Search "Documents and Governance Suite" in WorkBuddy / Coze (this check is one p
 <details>
 <summary>Install from the DSH Desktop market</summary>
 
-Every PerryLink plugin is listed in the built-in DSH Desktop market: **Market → Sources → Add source → paste** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ select**. Installation still requires the market's npm identity check and your confirmation. Because the npm channel is currently 0.2.15, the market may install that older version first; use the git/tarball channel above for 0.3.1, or wait for npm.
+Every PerryLink plugin is listed in the built-in DSH Desktop market: **Market → Sources → Add source → paste** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ select**. Installation still requires the market's npm identity check and your confirmation. Because the npm channel is currently 0.2.15, the market may install that older version first; use the git/tarball channel above for 0.3.2, or wait for npm.
 
 </details>
 
@@ -371,7 +371,7 @@ The tool works in both `native` and `ptc` modes; pass several files at once with
 
 | Surface | Status |
 |---|---|
-| Harness | `engines.dsh` is `>=0.2.1-0 <0.4.0-0`, enforced by the host alone since 0.2.1; verified on DSH 0.3.0-rc.3. The `@deepseek-ai/dsh-tools` and `@deepseek-ai/dsh-error` peers use the same range. |
+| Harness | `engines.dsh` is `>=0.2.1-0 <0.4.0-0`, enforced by the host alone since 0.2.1; verified on DSH 0.3.0-rc.4. The `@deepseek-ai/dsh-tools` and `@deepseek-ai/dsh-error` peers use the same range. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Platforms | All (plain ESM; no native code, no network, no model call) |
 | Tool mode | Works in `native` and `ptc`; for a whole year's register use `ptc` |

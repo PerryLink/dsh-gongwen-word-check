@@ -6,13 +6,13 @@
 
 # dsh-gongwen-word-check
 
-वर्तमान संस्करण `0.3.1`।
+वर्तमान संस्करण `0.3.2`।
 
 **दस्तावेज़ रजिस्टर की एक-एक प्रविष्टि जाँचिए — आपको मिलती है वह सूची जो कहती है कौन-सी पंक्ति, कौन-सा स्तंभ और क्या सुधारना है; अंतिम निर्णय समीक्षक का रहता है।**
 
 DeepSeek Harness के लिए डेटा-आधारित जाँच प्लगइन: यह दस्तावेज़ों का एक या अधिक रजिस्टर पढ़ता है (हर जारी दस्तावेज़ के लिए एक पंक्ति; JSON/YAML/CSV/TSV, `file`, `files` या `material` से), रजिस्टर में दर्ज पाठ पर अपने साथ आने वाले संस्करणबद्ध नियम पैक (GW-001..GW-007) लगाता है, और केवल वही अंतर गिनाता है जिन्हें सामग्री के भीतर से इंगित किया जा सके — अनुपालन का निर्णय कभी नहीं, उत्तरदायित्व का निर्धारण कभी नहीं।
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.3` (2026-12-16).
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -74,7 +74,7 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
    ```sh
    # git माध्यम (नवीनतम main; git+https://github.com/PerryLink/dsh-gongwen-word-check.git के समान)
    dsh plugin --profile <name> add github:PerryLink/dsh-gongwen-word-check
-   # npm माध्यम (अभी 0.2.15; 0.3.1 अभी प्रकाशित नहीं — इस संस्करण के लिए git/tarball उपयोग करें)
+   # npm माध्यम (अभी 0.2.15; 0.3.2 अभी प्रकाशित नहीं — इस संस्करण के लिए git/tarball उपयोग करें)
    dsh plugin --profile <name> add dsh-gongwen-word-check
    # tarball माध्यम: इस रिपॉज़िटरी में pnpm pack के बाद
    dsh plugin --profile <name> add ./dsh-gongwen-word-check-<version>.tgz
@@ -121,7 +121,7 @@ WorkBuddy / Coze में «Documents and Governance Suite» («文书与治理
 <details>
 <summary>DSH Desktop मार्केट से इंस्टॉल</summary>
 
-सभी PerryLink प्लगइन DSH Desktop के अंतर्निहित मार्केट में सूचीबद्ध हैं: **मार्केट → स्रोत → स्रोत जोड़ें → चिपकाएँ** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ चुनें**। इंस्टॉल के लिए मार्केट का npm पहचान सत्यापन और आपकी पुष्टि अब भी आवश्यक है। npm माध्यम अभी 0.2.15 पर है, इसलिए मार्केट पहले वह पुराना संस्करण दे सकता है; 0.3.1 के लिए ऊपर दिया git/tarball माध्यम उपयोग करें या npm अपडेट की प्रतीक्षा करें।
+सभी PerryLink प्लगइन DSH Desktop के अंतर्निहित मार्केट में सूचीबद्ध हैं: **मार्केट → स्रोत → स्रोत जोड़ें → चिपकाएँ** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ चुनें**। इंस्टॉल के लिए मार्केट का npm पहचान सत्यापन और आपकी पुष्टि अब भी आवश्यक है। npm माध्यम अभी 0.2.15 पर है, इसलिए मार्केट पहले वह पुराना संस्करण दे सकता है; 0.3.2 के लिए ऊपर दिया git/tarball माध्यम उपयोग करें या npm अपडेट की प्रतीक्षा करें।
 
 </details>
 
@@ -370,7 +370,7 @@ rows:
 
 | सतह | स्थिति |
 |---|---|
-| Harness | `engines.dsh` `>=0.2.1-0 <0.4.0-0` है, जिसे होस्ट 0.2.1 से स्वयं लागू करता है; DSH 0.3.0-rc.3 पर पुनः जाँचा गया। `@deepseek-ai/dsh-tools` और `@deepseek-ai/dsh-error` peer भी यही सीमा रखते हैं। |
+| Harness | `engines.dsh` `>=0.2.1-0 <0.4.0-0` है, जिसे होस्ट 0.2.1 से स्वयं लागू करता है; DSH 0.3.0-rc.4 पर पुनः जाँचा गया। `@deepseek-ai/dsh-tools` और `@deepseek-ai/dsh-error` peer भी यही सीमा रखते हैं। |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | प्लेटफ़ॉर्म | सभी (शुद्ध ESM; कोई नेटिव कोड नहीं, कोई नेटवर्क नहीं, कोई मॉडल कॉल नहीं) |
 | टूल मोड | `native` और `ptc` दोनों में चलता है; पूरे वर्ष के रजिस्टर के लिए `ptc` |

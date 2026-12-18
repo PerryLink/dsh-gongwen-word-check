@@ -6,13 +6,13 @@
 
 # dsh-gongwen-word-check
 
-Versão atual `0.3.1`.
+Versão atual `0.3.2`.
 
 **Confira um registro de documentos oficiais item por item — você recebe a lista de qual linha, qual coluna e o que corrigir; o veredito fica com o revisor.**
 
 Plugin verificador orientado a dados para o DeepSeek Harness: lê um ou vários registros de documentos oficiais (uma linha por documento emitido; JSON/YAML/CSV/TSV, via `file`, `files` ou `material`), aplica o pacote de regras versionado que acompanha o pacote (GW-001..GW-007) ao texto que o registro anota e lista apenas as divergências que consegue apontar dentro do material — nunca um parecer de conformidade, nunca uma atribuição de responsabilidade.
 
-Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.3` (2026-12-16).
+Última verificação: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Instalar](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -74,7 +74,7 @@ coluna do registro   chave      o que a verificação pergunta
    ```sh
    # canal git (última main; equivale a git+https://github.com/PerryLink/dsh-gongwen-word-check.git)
    dsh plugin --profile <name> add github:PerryLink/dsh-gongwen-word-check
-   # canal npm (atualmente 0.2.15; 0.3.1 ainda não foi publicado — use git/tarball para esta versão)
+   # canal npm (atualmente 0.2.15; 0.3.2 ainda não foi publicado — use git/tarball para esta versão)
    dsh plugin --profile <name> add dsh-gongwen-word-check
    # canal tarball: após pnpm pack neste repositório
    dsh plugin --profile <name> add ./dsh-gongwen-word-check-<version>.tgz
@@ -121,7 +121,7 @@ Busque «Documents and Governance Suite» («文书与治理核对包») no Work
 <details>
 <summary>Instalar pelo mercado do DSH Desktop</summary>
 
-Todos os plugins PerryLink estão no mercado embutido do DSH Desktop: **Mercado → Fontes → Adicionar fonte → colar** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ selecionar**. A instalação ainda exige a verificação de identidade npm do mercado e a sua confirmação. Como o canal npm continua em 0.2.15, o mercado pode instalar antes aquela versão antiga; use o canal git/tarball acima para 0.3.1 ou aguarde o npm.
+Todos os plugins PerryLink estão no mercado embutido do DSH Desktop: **Mercado → Fontes → Adicionar fonte → colar** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ selecionar**. A instalação ainda exige a verificação de identidade npm do mercado e a sua confirmação. Como o canal npm continua em 0.2.15, o mercado pode instalar antes aquela versão antiga; use o canal git/tarball acima para 0.3.2 ou aguarde o npm.
 
 </details>
 
@@ -372,7 +372,7 @@ A ferramenta funciona nos modos `native` e `ptc`; passe vários arquivos com `fi
 
 | Superfície | Estado |
 |---|---|
-| Harness | `engines.dsh` é `>=0.2.1-0 <0.4.0-0`, aplicado pelo host por si só desde 0.2.1; verificado em DSH 0.3.0-rc.3. Os peers `@deepseek-ai/dsh-tools` e `@deepseek-ai/dsh-error` usam a mesma faixa. |
+| Harness | `engines.dsh` é `>=0.2.1-0 <0.4.0-0`, aplicado pelo host por si só desde 0.2.1; verificado em DSH 0.3.0-rc.4. Os peers `@deepseek-ai/dsh-tools` e `@deepseek-ai/dsh-error` usam a mesma faixa. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Plataformas | Todas (ESM puro; sem código nativo, sem rede, sem chamada ao modelo) |
 | Modo de ferramenta | Funciona em `native` e `ptc`; para o registro de um ano inteiro use `ptc` |

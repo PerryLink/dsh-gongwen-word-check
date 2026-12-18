@@ -6,13 +6,13 @@
 
 # dsh-gongwen-word-check
 
-当前版本 `0.3.1`。
+当前版本 `0.3.2`。
 
 **把公文台账逐项核一遍——输出「哪一行、哪一栏、差什么、怎么补」的清单，定性结论留给审核人。**
 
 面向 DeepSeek Harness 的数据型核查插件：读取一份或多份公文台账（每份已发出的公文一行；JSON/YAML/CSV/TSV，可用 `file`、`files` 或 `material` 提供），按随包的版本化规则包（GW-001..GW-007）核对登记的文字，只列材料内部能逐条指认的差异，不判合规、不认定责任。
 
-最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.3`（2026-12-16）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.4`（2026-12-18）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -63,7 +63,7 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
    ```sh
    # git 通道（最新 main；等价于 git+https://github.com/PerryLink/dsh-gongwen-word-check.git）
    dsh plugin --profile <name> add github:PerryLink/dsh-gongwen-word-check
-   # npm 通道（当前 0.2.15；0.3.1 尚未发布——需要本版请用 git 或 tarball）
+   # npm 通道（当前 0.2.15；0.3.2 尚未发布——需要本版请用 git 或 tarball）
    dsh plugin --profile <name> add dsh-gongwen-word-check
    # tarball 通道：本仓库 pnpm pack 后
    dsh plugin --profile <name> add ./dsh-gongwen-word-check-<version>.tgz
@@ -110,7 +110,7 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 <details>
 <summary>从 DSH Desktop 市场安装</summary>
 
-所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。由于 npm 通道当前仍为 0.2.15，市场可能先取得该旧版；要使用 0.3.1 请用上面的 git/tarball 通道，或等 npm 更新。
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。由于 npm 通道当前仍为 0.2.15，市场可能先取得该旧版；要使用 0.3.2 请用上面的 git/tarball 通道，或等 npm 更新。
 
 </details>
 
@@ -358,7 +358,7 @@ rows:
 
 | 项目 | 状态 |
 |---|---|
-| Harness | `engines.dsh` 为 `>=0.2.1-0 <0.4.0-0`，宿主自 0.2.1 起单独据此裁决；已在 DSH 0.3.0-rc.3 上复核。`@deepseek-ai/dsh-tools` 与 `@deepseek-ai/dsh-error` 的 peer 同为 `>=0.2.1-0 <0.4.0-0`。 |
+| Harness | `engines.dsh` 为 `>=0.2.1-0 <0.4.0-0`，宿主自 0.2.1 起单独据此裁决；已在 DSH 0.3.0-rc.4 上复核。`@deepseek-ai/dsh-tools` 与 `@deepseek-ai/dsh-error` 的 peer 同为 `>=0.2.1-0 <0.4.0-0`。 |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | 平台 | 全平台（纯 ESM；无原生代码、无联网、不调用模型） |
 | 工具模式 | `native` / `ptc` 均可；核对一整年台账时建议 `ptc`，schema 成本只付一次 |
