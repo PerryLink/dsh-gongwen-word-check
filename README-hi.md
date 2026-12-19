@@ -6,7 +6,7 @@
 
 # dsh-gongwen-word-check
 
-वर्तमान संस्करण `0.3.2`।
+वर्तमान संस्करण `0.3.3`।
 
 **दस्तावेज़ रजिस्टर की एक-एक प्रविष्टि जाँचिए — आपको मिलती है वह सूची जो कहती है कौन-सी पंक्ति, कौन-सा स्तंभ और क्या सुधारना है; अंतिम निर्णय समीक्षक का रहता है।**
 
@@ -74,7 +74,7 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
    ```sh
    # git माध्यम (नवीनतम main; git+https://github.com/PerryLink/dsh-gongwen-word-check.git के समान)
    dsh plugin --profile <name> add github:PerryLink/dsh-gongwen-word-check
-   # npm माध्यम (अभी 0.2.15; 0.3.2 अभी प्रकाशित नहीं — इस संस्करण के लिए git/tarball उपयोग करें)
+   # npm माध्यम (अभी 0.2.15; 0.3.3 अभी प्रकाशित नहीं — इस संस्करण के लिए git/tarball उपयोग करें)
    dsh plugin --profile <name> add dsh-gongwen-word-check
    # tarball माध्यम: इस रिपॉज़िटरी में pnpm pack के बाद
    dsh plugin --profile <name> add ./dsh-gongwen-word-check-<version>.tgz
@@ -121,7 +121,7 @@ WorkBuddy / Coze में «Documents and Governance Suite» («文书与治理
 <details>
 <summary>DSH Desktop मार्केट से इंस्टॉल</summary>
 
-सभी PerryLink प्लगइन DSH Desktop के अंतर्निहित मार्केट में सूचीबद्ध हैं: **मार्केट → स्रोत → स्रोत जोड़ें → चिपकाएँ** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ चुनें**। इंस्टॉल के लिए मार्केट का npm पहचान सत्यापन और आपकी पुष्टि अब भी आवश्यक है। npm माध्यम अभी 0.2.15 पर है, इसलिए मार्केट पहले वह पुराना संस्करण दे सकता है; 0.3.2 के लिए ऊपर दिया git/tarball माध्यम उपयोग करें या npm अपडेट की प्रतीक्षा करें।
+सभी PerryLink प्लगइन DSH Desktop के अंतर्निहित मार्केट में सूचीबद्ध हैं: **मार्केट → स्रोत → स्रोत जोड़ें → चिपकाएँ** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ चुनें**। इंस्टॉल के लिए मार्केट का npm पहचान सत्यापन और आपकी पुष्टि अब भी आवश्यक है। npm माध्यम अभी 0.2.15 पर है, इसलिए मार्केट पहले वह पुराना संस्करण दे सकता है; 0.3.3 के लिए ऊपर दिया git/tarball माध्यम उपयोग करें या npm अपडेट की प्रतीक्षा करें।
 
 </details>
 
