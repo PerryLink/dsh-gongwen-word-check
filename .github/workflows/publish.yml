@@ -68,6 +68,7 @@ jobs:
       # write) and produces provenance, with no NODE_AUTH_TOKEN in this job.
       - name: Publish to npm with trusted publishing
         id: publish-oidc
+        continue-on-error: true
         shell: bash
         run: |
           version="$(node -p "require('./package.json').version")"
@@ -77,7 +78,7 @@ jobs:
           fi
           npm publish --provenance --access public
       - name: Publish fallback with NPM_TOKEN
-        if: failure() && steps.publish-oidc.outcome == 'failure'
+        if: steps.publish-oidc.outcome == 'failure'
         shell: bash
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

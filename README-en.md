@@ -6,7 +6,7 @@
 
 # dsh-gongwen-word-check
 
-Current version `0.3.6`.
+Current version `0.3.7`.
 
 **Check a document register item by item — you get a list of which row, which column, and what to fix; the verdict stays with the reviewer.**
 
@@ -70,7 +70,7 @@ register column   field key   what the check asks
    ```sh
    # git channel (latest main; equivalent to git+https://github.com/PerryLink/dsh-gongwen-word-check.git)
    dsh plugin --profile <name> add github:PerryLink/dsh-gongwen-word-check
-   # npm channel (currently 0.2.15; 0.3.6 is not published yet — use git/tarball for this version)
+   # npm channel (currently 0.2.15; 0.3.7 is not published yet — use git/tarball for this version)
    dsh plugin --profile <name> add dsh-gongwen-word-check
    # tarball channel: pnpm pack in this repo, then
    dsh plugin --profile <name> add ./dsh-gongwen-word-check-<version>.tgz
@@ -117,7 +117,7 @@ Search "Documents and Governance Suite" in WorkBuddy / Coze (this check is one p
 <details>
 <summary>Install from the DSH Desktop market</summary>
 
-Every PerryLink plugin is listed in the built-in DSH Desktop market: **Market → Sources → Add source → paste** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ select**. Installation still requires the market's npm identity check and your confirmation. Because the npm channel is currently 0.2.15, the market may install that older version first; use the git/tarball channel above for 0.3.6, or wait for npm.
+Every PerryLink plugin is listed in the built-in DSH Desktop market: **Market → Sources → Add source → paste** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ select**. Installation still requires the market's npm identity check and your confirmation. Because the npm channel is currently 0.2.15, the market may install that older version first; use the git/tarball channel above for 0.3.7, or wait for npm.
 
 </details>
 
