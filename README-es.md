@@ -6,7 +6,7 @@
 
 # dsh-gongwen-word-check
 
-Versión actual `0.3.5`.
+Versión actual `0.3.6`.
 
 **Compruebe un registro de documentos oficiales punto por punto: obtiene la lista de qué fila, qué columna y qué corregir; el veredicto queda en manos del revisor.**
 
@@ -74,7 +74,7 @@ columna del registro   clave     qué pregunta la comprobación
    ```sh
    # canal git (última main; equivale a git+https://github.com/PerryLink/dsh-gongwen-word-check.git)
    dsh plugin --profile <name> add github:PerryLink/dsh-gongwen-word-check
-   # canal npm (actualmente 0.2.15; 0.3.5 aún no se ha publicado — use git/tarball para esta versión)
+   # canal npm (actualmente 0.2.15; 0.3.6 aún no se ha publicado — use git/tarball para esta versión)
    dsh plugin --profile <name> add dsh-gongwen-word-check
    # canal tarball: tras pnpm pack en este repositorio
    dsh plugin --profile <name> add ./dsh-gongwen-word-check-<version>.tgz
@@ -121,7 +121,7 @@ Busque «Documents and Governance Suite» («文书与治理核对包») en Work
 <details>
 <summary>Instalar desde el mercado de DSH Desktop</summary>
 
-Todos los complementos de PerryLink están en el mercado integrado de DSH Desktop: **Mercado → Fuentes → Añadir fuente → pegar** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ seleccionar**. La instalación sigue requiriendo la verificación de identidad npm del mercado y su confirmación. Como el canal npm sigue en 0.2.15, el mercado puede instalar antes esa versión antigua; use el canal git/tarball de arriba para 0.3.5 o espere a npm.
+Todos los complementos de PerryLink están en el mercado integrado de DSH Desktop: **Mercado → Fuentes → Añadir fuente → pegar** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ seleccionar**. La instalación sigue requiriendo la verificación de identidad npm del mercado y su confirmación. Como el canal npm sigue en 0.2.15, el mercado puede instalar antes esa versión antigua; use el canal git/tarball de arriba para 0.3.6 o espere a npm.
 
 </details>
 
