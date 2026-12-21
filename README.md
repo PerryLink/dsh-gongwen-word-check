@@ -6,7 +6,7 @@
 
 # dsh-gongwen-word-check
 
-当前版本 `0.3.7`。
+当前版本 `0.3.8`。
 
 **把公文台账逐项核一遍——输出「哪一行、哪一栏、差什么、怎么补」的清单，定性结论留给审核人。**
 
@@ -63,7 +63,7 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
    ```sh
    # git 通道（最新 main；等价于 git+https://github.com/PerryLink/dsh-gongwen-word-check.git）
    dsh plugin --profile <name> add github:PerryLink/dsh-gongwen-word-check
-   # npm 通道（当前 0.2.15；0.3.7 尚未发布——需要本版请用 git 或 tarball）
+   # npm 通道（当前 0.2.15；0.3.8 尚未发布——需要本版请用 git 或 tarball）
    dsh plugin --profile <name> add dsh-gongwen-word-check
    # tarball 通道：本仓库 pnpm pack 后
    dsh plugin --profile <name> add ./dsh-gongwen-word-check-<version>.tgz
@@ -110,7 +110,7 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
 <details>
 <summary>从 DSH Desktop 市场安装</summary>
 
-所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。由于 npm 通道当前仍为 0.2.15，市场可能先取得该旧版；要使用 0.3.7 请用上面的 git/tarball 通道，或等 npm 更新。
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。由于 npm 通道当前仍为 0.2.15，市场可能先取得该旧版；要使用 0.3.8 请用上面的 git/tarball 通道，或等 npm 更新。
 
 </details>
 
