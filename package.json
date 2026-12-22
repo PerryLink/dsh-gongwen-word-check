@@ -1,7 +1,7 @@
 {
   "name": "dsh-gongwen-word-check",
   "version": "0.3.8",
-  "description": "公文格式要素核对（按公开的党政机关公文格式标准核对版头与主体要素，仅提示差异，不作出定性结论）",
+  "description": "DeepSeek Harness 纯本地只读公文台账核查插件，按 GB/T 9704-2012 与公文处理条例核对发文字号、成文日期、文种、主送机关、标题长度与占位符并输出差异清单",
   "type": "module",
   "main": "lib/index.mjs",
   "types": "lib/index.d.mts",
@@ -36,7 +36,7 @@
     "docs/assets/dsh-gongwen-word-check-detail.svg",
     "samples",
     "TROUBLESHOOTING.md",
-    "docs/compatibility.md"
+    "docs/*.md"
   ],
   "scripts": {
     "check": "pnpm run typecheck && pnpm test && pnpm run check:client && pnpm run check:citations && pnpm run check:readmes && pnpm run verify:self-contained && pnpm run check:lockfile",
@@ -86,7 +86,8 @@
     "dsh-plugin",
     "cordis",
     "gongwen",
-    "word"
+    "document-check",
+    "gbt9704"
   ],
   "author": {
     "name": "PerryLink"
