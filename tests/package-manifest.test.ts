@@ -22,7 +22,7 @@ describe('shipped plugin surface', () => {
       ['docs/DETAIL.md', 'docs/DETAIL.md'],
       ['docs/DETAIL.zh.md', 'docs/DETAIL.zh.md'],
       ['docs/assets/dsh-gongwen-word-check-detail.svg', 'docs/assets/dsh-gongwen-word-check-detail.svg'],
-      ['docs/compatibility.md', 'docs/compatibility.md'],
+      ['docs/compatibility.md', 'docs/*.md'],
       ['locale/en.json', 'locale/*.json'],
       ['locale/zh.json', 'locale/*.json'],
     ] as const) {
