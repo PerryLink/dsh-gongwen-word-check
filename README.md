@@ -5,7 +5,7 @@
 [English](README-en.md)
 
 <!-- automd:compat -->
-DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0` · Node `>=24.9.0 <25` · 纯离线本地只读插件
+DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · 纯离线本地只读插件
 <!-- automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -83,7 +83,7 @@ node samples/quickstart/run.mjs
 
 ## 兼容性
 
-- **宿主与运行时**：DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0`、Node.js `>=24.9.0 <25`、包管理器 `pnpm@11.7.0`。
+- **宿主与运行时**：DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0`、Node.js `>=24.9.0 <25`、包管理器 `pnpm@11.7.0`。
 - **详细矩阵**：历史版本兼容记录与验证环境见 [docs/compatibility.md](docs/compatibility.md) 与 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 扩展与进阶
