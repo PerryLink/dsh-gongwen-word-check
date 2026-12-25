@@ -16,6 +16,8 @@ export { TOOL_NAME }
 export { resolvePackageFile } from './paths.ts'
 export { renderReportMarkdown } from './view.ts'
 export { COMMAND_NAME }
+export { REPORT_SCHEMA, toPerrylinkReportV1, renderFallbackMarkdown } from './report-v1.ts'
+export type { PerrylinkReportV1, ReportV1Finding } from './report-v1.ts'
 
 const LOCATOR_SCHEMA = {
   type: 'object',
