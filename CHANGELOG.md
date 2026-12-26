@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.11] - 2026-12-26
+
+- Report output adopts `perrylink.report/v1` helpers with a privacy notice; refresh README/compatibility notes and Windows regression tests.
+
 ## [0.3.10] - 2026-12-24
 
 - Compatibility: align with DeepSeek Harness 0.4.0-alpha.1 (`dsh-v0.4.0-alpha.1`); refresh devDependencies/toolchain pins, append-only peer/engines clauses, and the five-language README verification stamps.
