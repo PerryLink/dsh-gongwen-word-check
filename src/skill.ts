@@ -45,14 +45,14 @@ function readSkill(): { description: string; whenToUse?: string; content: string
  * profiles without skills.
  * @param ctx - context carrying `skills`.
  */
-export function registerGongwenSkill(ctx: Context): void {
+export function registerGongwenSkill(ctx: Context): (() => void) | undefined {
   let skill: ReturnType<typeof readSkill>
   try {
     skill = readSkill()
   } catch {
-    return
+    return undefined
   }
-  ctx.skills.register({
+  return ctx.skills.register({
     name: SKILL_NAME,
     description: skill.description,
     ...(skill.whenToUse === undefined ? {} : { whenToUse: skill.whenToUse }),

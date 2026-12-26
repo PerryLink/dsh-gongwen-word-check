@@ -34,12 +34,19 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
       name: dsh-gongwen-word-check
 ```
 
-3. 验证插件已加载，并用仓库自带样例运行一次（需先执行 `pnpm run build` 生成 `lib/`）：
+3. 验证插件已加载，并在对话中直接试跑随包样例（或本地运行脚本）：
 
 ```sh
+# macOS / Linux
 dsh --profile <name> --dump-config | grep 'dsh-gongwen-word-check'
+# Windows (PowerShell)
+dsh --profile <name> --dump-config | Select-String 'dsh-gongwen-word-check'
+# 本地样例复现（需先 pnpm run build）
 node samples/quickstart/run.mjs
 ```
+
+> **装完后直接发给 DSH 的第一句话**：`用自带样例跑一次这项检查，告诉我发现了几条问题、分别是什么级别。`（也可直接输入 `/gongwen <台账文件路径>`）。  
+> **手里是 Excel（`.xlsx`）或 Word（`.docx`）怎么办？** 本插件纯本地只读解析 `JSON / YAML / CSV / TSV`（不直接解析 Office/PDF/扫描件）。在 Excel 或 WPS 中点击 **文件 → 另存为 → CSV UTF-8（逗号分隔）**（务必选 **UTF-8** 而非默认 ANSI/GBK）即可直接拖入核查。
 
 样例输出摘要为 `gongwen_word_check: 1 issue(s) — error 0, warn 1, info 0` 与 `skipped: 1`（对应 `samples/quickstart/expected/result.json`）。卸载请执行 `dsh plugin --profile <name> remove dsh-gongwen-word-check`。
 

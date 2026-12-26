@@ -23,7 +23,67 @@ export interface WallClock {
 
 const DATE_PATTERN = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/
 const CHINESE_DATE_PATTERN = /^(\d{4})年(\d{1,2})月(\d{1,2})日$/
+const CHINESE_NUMERAL_DATE_PATTERN = /^([〇零○0一二三四五六七八九]{4})年([一二三四五六七八九十]{1,2})月([一二三四五六七八九十廿卅]{1,3})日$/u
 const TIME_PATTERN = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/
+
+const CN_DIGIT_MAP: Readonly<Record<string, number>> = {
+  '〇': 0, '零': 0, '○': 0, '0': 0,
+  '一': 1, '二': 2, '三': 3, '四': 4,
+  '五': 5, '六': 6, '七': 7, '八': 8, '九': 9,
+}
+
+function parseChineseYear(text: string): number | undefined {
+  if (text.length !== 4) return undefined
+  let acc = 0
+  for (const ch of text) {
+    const d = CN_DIGIT_MAP[ch]
+    if (d === undefined) return undefined
+    acc = acc * 10 + d
+  }
+  return acc
+}
+
+function parseChineseSmallInt(text: string): number | undefined {
+  if (text === '十') return 10
+  if (text === '廿') return 20
+  if (text === '卅') return 30
+  if (text.length === 1) return CN_DIGIT_MAP[text]
+  if (text.startsWith('十') && text.length === 2) {
+    const ones = CN_DIGIT_MAP[text[1] as string]
+    return ones === undefined ? undefined : 10 + ones
+  }
+  if (text.startsWith('廿') && text.length === 2) {
+    const ones = CN_DIGIT_MAP[text[1] as string]
+    return ones === undefined ? undefined : 20 + ones
+  }
+  if (text.startsWith('卅') && text.length === 2) {
+    const ones = CN_DIGIT_MAP[text[1] as string]
+    return ones === undefined ? undefined : 30 + ones
+  }
+  if (text.endsWith('十') && text.length === 2) {
+    const tens = CN_DIGIT_MAP[text[0] as string]
+    return tens === undefined ? undefined : tens * 10
+  }
+  if (text.length === 3 && text[1] === '十') {
+    const tens = CN_DIGIT_MAP[text[0] as string]
+    const ones = CN_DIGIT_MAP[text[2] as string]
+    if (tens === undefined || ones === undefined) return undefined
+    return tens * 10 + ones
+  }
+  return undefined
+}
+
+/** Normalize Chinese numeral date strings (e.g. `二〇二六年三月十日`) into `YYYY-MM-DD`. */
+export function normalizeChineseNumeralDate(raw: string): string | undefined {
+  const match = CHINESE_NUMERAL_DATE_PATTERN.exec(raw.trim())
+  if (match === null) return undefined
+  const year = parseChineseYear(match[1] as string)
+  const month = parseChineseSmallInt(match[2] as string)
+  const day = parseChineseSmallInt(match[3] as string)
+  if (year === undefined || month === undefined || day === undefined) return undefined
+  if (!isRealDate(year, month, day)) return undefined
+  return `${pad(year, 4)}-${pad(month)}-${pad(day)}`
+}
 
 function pad(value: number, width = 2): string {
   return String(value).padStart(width, '0')

@@ -28,7 +28,7 @@ async function run(material: unknown, overrides: Partial<TableCheckOptions> = {}
   return runCheck(parseMaterial(JSON.stringify(material), 'inline'), pack, runOptions(overrides))
 }
 
-import { localDate } from '../src/shared/datetime.ts'
+import { localDate, normalizeChineseNumeralDate, parseWallClock } from '../src/shared/datetime.ts'
 
 describe('regression: local calendar date', () => {
   it('uses the local calendar date for today', () => {
@@ -43,5 +43,19 @@ describe('regression: local calendar date', () => {
     const checkedAt = new Date(2026, 9, 6, 0, 30).toISOString()
     const report = await run(material, { checkedAt, onlyRules: ['GW-002'] })
     expect(report.issues.filter((issue) => issue.ruleId === 'GW-002')).toHaveLength(0)
+  })
+
+  it('normalizes Chinese numeral dates via helper while keeping parseWallClock strict per GB/T 9704-2012', () => {
+    expect(normalizeChineseNumeralDate('二〇二六年三月十日')).toBe('2026-03-10')
+    expect(normalizeChineseNumeralDate('二零二六年十二月二十五日')).toBe('2026-12-25')
+    expect(normalizeChineseNumeralDate('二〇二五年十月一日')).toBe('2025-10-01')
+    expect(normalizeChineseNumeralDate('二〇二六年二月三十日')).toBeUndefined()
+    expect(parseWallClock('二〇二六年三月十日')).toBeUndefined()
+    expect(parseWallClock('2026年11月20日 09:30')).toEqual({
+      date: '2026-11-20',
+      time: '09:30',
+      hasTime: true,
+      minutes: 570,
+    })
   })
 })

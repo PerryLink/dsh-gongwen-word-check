@@ -57,8 +57,7 @@ pnpm run check && pnpm run build && pnpm pack
 
 ## Docs
 
-Five-language READMEs (`README.md`, `README-en.md`, `README-es.md`, `README-pt.md`,
-`README-hi.md`). `README.md` (Simplified Chinese) is the source the gate reads; `check:readmes`
+Bilingual READMEs (`README.md`, `README-en.md`). `README.md` (Simplified Chinese) is the source the gate reads; `check:readmes`
 holds the other four to the same `## ` section count, the same install command and the same
 configuration keys.
 

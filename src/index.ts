@@ -112,7 +112,14 @@ const OUTPUT_SCHEMA = {
  */
 export function apply(ctx: Context, config: ConfigShape): () => void {
   ctx.inject?.(['skills'], (skillCtx) => {
-    registerGongwenSkill(skillCtx)
+    if (typeof skillCtx.effect === 'function') {
+      skillCtx.effect(() => {
+        const dispose = registerGongwenSkill(skillCtx)
+        return () => dispose?.()
+      }, 'gongwen.skill')
+    } else {
+      registerGongwenSkill(skillCtx)
+    }
   })
   ctx.inject?.(['commands'], (commandCtx) => {
     registerGongwenCommand(commandCtx, config)

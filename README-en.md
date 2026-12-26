@@ -26,6 +26,13 @@ DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Offline re
 dsh plugin --profile <name> add dsh-gongwen-word-check
 ```
 
+### Try this first after install
+
+> 用自带样例跑一次这项检查，告诉我发现了几条问题、分别是什么级别。
+
+*(Bundled sample: `samples/quickstart/input/GW-001-unsafe.json`)*
+
+
 2. Enable it in your profile patch (defaults use `rules/gongwen-word-check.yaml` automatically):
 
 ```yaml
@@ -34,12 +41,20 @@ dsh plugin --profile <name> add dsh-gongwen-word-check
       name: dsh-gongwen-word-check
 ```
 
-3. Verify registration and run the bundled sample (run `pnpm run build` first to emit `lib/`):
+3. Verify registration and run the bundled sample (run `pnpm run build` first if installing from source):
 
 ```sh
+# macOS / Linux
 dsh --profile <name> --dump-config | grep 'dsh-gongwen-word-check'
+# Windows PowerShell
+dsh --profile <name> --dump-config | Select-String 'dsh-gongwen-word-check'
+
 node samples/quickstart/run.mjs
 ```
+
+Or try a first prompt in chat: *"Use `gongwen_word_check` to audit `./register.csv` and list all issues and skipped rules."*
+
+> **CSV encoding tip**: When exporting from Excel or WPS on Windows, save as **CSV UTF-8 (Comma delimited)** to avoid garbled Chinese characters.
 
 Expected output summary: `gongwen_word_check: 1 issue(s) — error 0, warn 1, info 0` and `skipped: 1` (matching `samples/quickstart/expected/result.json`). Uninstall via `dsh plugin --profile <name> remove dsh-gongwen-word-check`.
 
