@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.12] - 2026-12-27
+
+- Compatibility: support DeepSeek Harness `0.4.0-rc.1` and Node `>=24.9.0 <25 || >=26.13.1`.
+
 ## [0.3.11] - 2026-12-26
 
 - Report output adopts `perrylink.report/v1` helpers with a privacy notice; refresh README/compatibility notes and Windows regression tests.
