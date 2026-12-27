@@ -111,6 +111,7 @@ const OUTPUT_SCHEMA = {
  * @param config - validated configuration.
  */
 export function apply(ctx: Context, config: ConfigShape): () => void {
+  const fiberSignal = (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
   ctx.inject?.(['skills'], (skillCtx) => {
     if (typeof skillCtx.effect === 'function') {
       skillCtx.effect(() => {
@@ -187,6 +188,10 @@ export function apply(ctx: Context, config: ConfigShape): () => void {
       timeoutMs: config.timeoutMs,
       isConcurrencySafe: () => true,
       async execute(args, exec) {
+        const signal =
+          fiberSignal && typeof AbortSignal.any === 'function'
+            ? AbortSignal.any([fiberSignal, exec.signal])
+            : exec.signal
         const result = await runGongwen(
           ctx,
           config,
@@ -200,7 +205,7 @@ export function apply(ctx: Context, config: ConfigShape): () => void {
           },
           {
             agent: exec.agent,
-            signal: exec.signal,
+            signal,
             remoteHost: exec.host !== undefined,
           },
         )
