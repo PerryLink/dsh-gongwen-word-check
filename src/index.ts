@@ -111,8 +111,12 @@ const OUTPUT_SCHEMA = {
  * @param config - validated configuration.
  */
 export function apply(ctx: Context, config: ConfigShape): () => void {
-  const fiberSignal = (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+  const fiberSignal = fiber?.signal
+  if (fiber?.isDisposed || fiberSignal?.aborted) return () => {}
   ctx.inject?.(['skills'], (skillCtx) => {
+    const skillFiber = (skillCtx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    if (skillFiber?.isDisposed || skillFiber?.signal?.aborted) return
     if (typeof skillCtx.effect === 'function') {
       skillCtx.effect(() => {
         const dispose = registerGongwenSkill(skillCtx)
@@ -123,7 +127,16 @@ export function apply(ctx: Context, config: ConfigShape): () => void {
     }
   })
   ctx.inject?.(['commands'], (commandCtx) => {
-    registerGongwenCommand(commandCtx, config)
+    const cmdFiber = (commandCtx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    if (cmdFiber?.isDisposed || cmdFiber?.signal?.aborted) return
+    if (typeof commandCtx.effect === 'function') {
+      commandCtx.effect(() => {
+        const dispose = registerGongwenCommand(commandCtx, config)
+        return () => dispose?.()
+      }, 'gongwen.command')
+    } else {
+      registerGongwenCommand(commandCtx, config)
+    }
   })
 
   return ctx.tools.register(
@@ -188,28 +201,41 @@ export function apply(ctx: Context, config: ConfigShape): () => void {
       timeoutMs: config.timeoutMs,
       isConcurrencySafe: () => true,
       async execute(args, exec) {
-        const signal =
-          fiberSignal && typeof AbortSignal.any === 'function'
-            ? AbortSignal.any([fiberSignal, exec.signal])
-            : exec.signal
-        const result = await runGongwen(
-          ctx,
-          config,
-          {
-            file: args.file,
-            files: args.files,
-            material: args.material,
-            rulesFile: args.rulesFile,
-            only: args.only,
-            sarif: args.sarif,
-          },
-          {
-            agent: exec.agent,
-            signal,
-            remoteHost: exec.host !== undefined,
-          },
-        )
-        return result.output
+        const scoped = fiberSignal ? new AbortController() : undefined
+        const onFiberAbort = scoped ? () => scoped.abort(fiberSignal?.reason) : undefined
+        const onExecAbort = scoped ? () => scoped.abort(exec.signal.reason) : undefined
+        if (scoped && fiberSignal && onFiberAbort && onExecAbort) {
+          if (fiberSignal.aborted) scoped.abort(fiberSignal.reason)
+          else if (exec.signal.aborted) scoped.abort(exec.signal.reason)
+          else {
+            fiberSignal.addEventListener('abort', onFiberAbort, { once: true })
+            exec.signal.addEventListener('abort', onExecAbort, { once: true })
+          }
+        }
+        const signal = scoped ? scoped.signal : exec.signal
+        try {
+          const result = await runGongwen(
+            ctx,
+            config,
+            {
+              file: args.file,
+              files: args.files,
+              material: args.material,
+              rulesFile: args.rulesFile,
+              only: args.only,
+              sarif: args.sarif,
+            },
+            {
+              agent: exec.agent,
+              signal,
+              remoteHost: exec.host !== undefined,
+            },
+          )
+          return result.output
+        } finally {
+          if (onFiberAbort) fiberSignal?.removeEventListener('abort', onFiberAbort)
+          if (onExecAbort) exec.signal.removeEventListener('abort', onExecAbort)
+        }
       },
     }),
   )

@@ -66,8 +66,8 @@ function errorText(error: unknown): string {
  * @param ctx - context carrying `commands`.
  * @param config - the validated plugin configuration.
  */
-export function registerGongwenCommand(ctx: Context, config: ConfigShape): void {
-  ctx.commands.register({
+export function registerGongwenCommand(ctx: Context, config: ConfigShape): (() => void) | void {
+  return ctx.commands.register({
     name: COMMAND_NAME,
     description: '核对一份公文台账并显示差异清单（不经过模型）',
     input: { hint: '<台账文件路径...> [--json|--sarif]' },
