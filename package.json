@@ -130,7 +130,8 @@
     "@types/node": "^24.0.0",
     "vitest": "^3.2.7",
     "tsdown": "^0.23.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@perrylink/dsh-core": "^0.1.0"
   },
   "dependencies": {}
 }
