@@ -8,6 +8,7 @@ import type { Config as ConfigShape } from './config.ts'
 import { registerGongwenSkill } from './skill.ts'
 import { runGongwen } from './run.ts'
 import { renderReportMarkdown, type ToolOutput } from './view.ts'
+import { isFiberLive, withScopedSignal } from '@perrylink/dsh-core/runtime/lifecycle'
 
 export const name = PLUGIN_NAME
 export const inject = ['tools']
@@ -111,9 +112,8 @@ const OUTPUT_SCHEMA = {
  * @param config - validated configuration.
  */
 export function apply(ctx: Context, config: ConfigShape): () => void {
-  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
-  const fiberSignal = fiber?.signal
-  if (fiber?.isDisposed || fiberSignal?.aborted) return () => {}
+  if (!isFiberLive(ctx)) return () => {}
+  const fiberSignal = (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
   ctx.inject?.(['skills'], (skillCtx) => {
     const skillFiber = (skillCtx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
     if (skillFiber?.isDisposed || skillFiber?.signal?.aborted) return
@@ -201,19 +201,7 @@ export function apply(ctx: Context, config: ConfigShape): () => void {
       timeoutMs: config.timeoutMs,
       isConcurrencySafe: () => true,
       async execute(args, exec) {
-        const scoped = fiberSignal ? new AbortController() : undefined
-        const onFiberAbort = scoped ? () => scoped.abort(fiberSignal?.reason) : undefined
-        const onExecAbort = scoped ? () => scoped.abort(exec.signal.reason) : undefined
-        if (scoped && fiberSignal && onFiberAbort && onExecAbort) {
-          if (fiberSignal.aborted) scoped.abort(fiberSignal.reason)
-          else if (exec.signal.aborted) scoped.abort(exec.signal.reason)
-          else {
-            fiberSignal.addEventListener('abort', onFiberAbort, { once: true })
-            exec.signal.addEventListener('abort', onExecAbort, { once: true })
-          }
-        }
-        const signal = scoped ? scoped.signal : exec.signal
-        try {
+        return withScopedSignal(fiberSignal, exec.signal, async (signal) => {
           const result = await runGongwen(
             ctx,
             config,
@@ -232,10 +220,7 @@ export function apply(ctx: Context, config: ConfigShape): () => void {
             },
           )
           return result.output
-        } finally {
-          if (onFiberAbort) fiberSignal?.removeEventListener('abort', onFiberAbort)
-          if (onExecAbort) exec.signal.removeEventListener('abort', onExecAbort)
-        }
+        })
       },
     }),
   )
